@@ -23,6 +23,13 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## History
 
+### 2026-12-15 · All retention modes tested
+
+- Added `PushdownModesTest` (17 tests): every retention mode (`NONE`, `MATCHED`, `ALL`) against every query set. For each mode and query R equals Jena's. Graph G: `NONE` is empty; `ALL` is isomorphic to Jena's parse; `MATCHED` is sufficient (Jena run on G alone returns R) and, where the data has no blank nodes and no repeated variable, **exactly** the triples matching some pattern, computed independently with Jena's own `Graph.find` on each pattern. Query sets: the 25 small-fixture queries singly and all together in one pass; LUBM Q1–Q14 singly and all 14 in one pass; five queries on a compact document with a provided context. Also: `MATCHED` of the 14 queries together equals the union of `MATCHED` of each; for Q1, Q9, Q14 the graph sizes order as `NONE` (0) < `MATCHED` < `ALL`.
+- Mutation check that the tests can fail (each break reverted from git afterwards): `MATCHED` keeping nothing, 8 failures; the router reporting only the last matcher as matched, 5 failures; no row de-duplication, 15 failures.
+- Full run `./mvnw -B verify`: 124 tests, 0 failures, 0 skipped.
+- Limits: the exact `MATCHED` check does not model a variable repeated inside one pattern (an assertion refuses to run it), and the small-fixture exact check is skipped for graphs with blank nodes, so those cases rely on the sufficiency check only. Only LUBM scale 1 and the small fixtures were used.
+
 ### 2026-12-15 · Pushdown engine with retention
 
 - Added `bind` (VarTable, CompiledPattern, PatternMatcher, TripleRouter, BindingJoin, Relation) and `engine` (PushdownEngine, QueryCompiler, Retention, UnsupportedQueryException); design in docs/ARCHITECTURE.md. `Retention` is a parameter: `NONE`, `MATCHED`, `ALL`. Parsing J for Q yields `Output(graph G, result R)`; `evaluateAll` serves several queries in one pass. `Result` now owns row rendering, so the baseline and the engine cannot format differently.
