@@ -1,5 +1,6 @@
 package org.quarser.bench;
 
+import org.quarser.contenders.Contenders;
 import org.quarser.Result;
 
 import java.util.List;
@@ -12,8 +13,8 @@ import java.util.List;
  */
 public final class MemoryProbe {
     public static void main(String[] a) throws Exception {
-        var file = Contenders.file(a[1]);
-        var queries = Contenders.workload(a[2]);
+        var file = Workloads.file(a[1]);
+        var queries = Workloads.workload(a[2]);
         long t = System.nanoTime();
         List<Result> rs = Contenders.run(a[0], file, queries);
         long ms = (System.nanoTime() - t) / 1_000_000;

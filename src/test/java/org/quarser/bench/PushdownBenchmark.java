@@ -1,5 +1,6 @@
 package org.quarser.bench;
 
+import org.quarser.contenders.Contenders;
 import org.apache.jena.query.Query;
 import org.openjdk.jmh.annotations.*;
 import org.quarser.Result;
@@ -32,8 +33,8 @@ public class PushdownBenchmark {
 
     @Setup(Level.Trial)
     public void setup() throws IOException {
-        file = Contenders.file(scale);
-        queries = Contenders.workload(workload);
+        file = Workloads.file(scale);
+        queries = Workloads.workload(workload);
         // Jena's reader is the reference. At the largest scales it may not fit in memory; then run with
         // QUARSER_REFERENCE=streamGraph (our reader, Jena's query engine) and say so with the results.
         String ref = System.getenv().getOrDefault("QUARSER_REFERENCE", "jena");

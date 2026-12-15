@@ -24,6 +24,7 @@ class ArchitectureTest {
             "bind", Set.of("parse"),
             "engine", Set.of("", "bind", "parse", "jsonld"),
             "baseline", Set.of(""),
+            "contenders", Set.of("", "jsonld", "parse", "bind", "engine", "baseline"),   // the engines the benchmarks compare
             "tools", Set.of("", "jsonld", "parse", "bind", "engine", "baseline"),
             "quickstart", Set.of("", "jsonld", "parse", "bind", "engine", "baseline"));   // entry points may use anything below them
 

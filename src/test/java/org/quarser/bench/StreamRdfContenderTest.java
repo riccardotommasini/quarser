@@ -1,5 +1,7 @@
 package org.quarser.bench;
 
+import org.quarser.contenders.Contenders;
+import org.quarser.contenders.StreamRdfContender;
 import org.apache.jena.graph.Graph;
 import org.apache.jena.graph.GraphMemFactory;
 import org.apache.jena.riot.Lang;
@@ -23,9 +25,9 @@ class StreamRdfContenderTest {
 
     @Test
     void bothContendersAgreeWithJenaOnAllFourteenQueries() throws Exception {
-        var file = Contenders.file(SCALE);
+        var file = Workloads.file(SCALE);
         Assumptions.assumeTrue(Files.exists(file) && Files.exists(StreamRdfContender.ntFile(file)), "LUBM scale 1 not generated");
-        var qs = Contenders.workload("ALL14");
+        var qs = Workloads.workload("ALL14");
         List<Result> jena = Contenders.run("jena", file, qs);
         for (String c : List.of("ntGraph", "ntFilter")) {
             List<Result> got = Contenders.run(c, file, qs);
@@ -36,13 +38,13 @@ class StreamRdfContenderTest {
 
     @Test
     void filterKeepsOnlyMatchingTriples() {
-        var file = Contenders.file(SCALE);
+        var file = Workloads.file(SCALE);
         Assumptions.assumeTrue(Files.exists(StreamRdfContender.ntFile(file)), "LUBM scale 1 not generated");
         Graph all = GraphMemFactory.createDefaultGraph();
         RDFParser.create().source(StreamRdfContender.ntFile(file)).lang(Lang.NTRIPLES).parse(all);
         for (String w : List.of("Q1", "Q14", "ALL14")) {
             Graph kept = GraphMemFactory.createDefaultGraph();
-            var f = new StreamRdfContender.PatternFilter(Contenders.workload(w), kept);
+            var f = new StreamRdfContender.PatternFilter(Workloads.workload(w), kept);
             all.find().forEachRemaining(f::triple);
             assertTrue(kept.size() > 0, w + " kept nothing");
             assertTrue(kept.size() < all.size(), w + " kept everything: the filter does nothing");
@@ -51,7 +53,7 @@ class StreamRdfContenderTest {
 
     @Test
     void orderedFileHasTheSameTriplesAsTheOriginalInReaderOrder() throws Exception {
-        var file = Contenders.file(SCALE);
+        var file = Workloads.file(SCALE);
         var ordered = StreamRdfContender.ntFile(file);
         Assumptions.assumeTrue(Files.exists(ordered), "run scripts/bench/ordered-nt.sh 1");
         Graph a = GraphMemFactory.createDefaultGraph(), b = GraphMemFactory.createDefaultGraph();
@@ -80,16 +82,16 @@ class StreamRdfContenderTest {
     // ---- early stop ----
 
     private static long ntLines() throws Exception {
-        try (var lines = Files.lines(StreamRdfContender.ntFile(Contenders.file(SCALE)))) { return lines.count(); }
+        try (var lines = Files.lines(StreamRdfContender.ntFile(Workloads.file(SCALE)))) { return lines.count(); }
     }
 
     /** A bounded workload with an answer must give a valid answer and stop well before the end of the file. */
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"Q1-L1", "Q9-L1", "Q14-L1", "Q14-L50", "Q1-ASK", "Q9-ASK", "Q14-ASK"})
     void boundedQueriesStopEarlyWithAValidAnswer(String workload) throws Exception {
-        var file = Contenders.file(SCALE);
+        var file = Workloads.file(SCALE);
         Assumptions.assumeTrue(Files.exists(StreamRdfContender.ntFile(file)), "LUBM scale 1 not generated");
-        var qs = Contenders.workload(workload);
+        var qs = Workloads.workload(workload);
         List<Result> full = Contenders.run("jena", file, Contenders.unlimited(qs));
         long total = ntLines();
         for (String c : List.of("ntGraph", "ntFilter")) {
@@ -103,12 +105,12 @@ class StreamRdfContenderTest {
     /** No witness (Q2 has no answer at LUBM(1)) or an unbounded query in the pass: the whole file must be read. */
     @Test
     void readsEverythingWhenNothingCanStop() throws Exception {
-        var file = Contenders.file(SCALE);
+        var file = Workloads.file(SCALE);
         Assumptions.assumeTrue(Files.exists(StreamRdfContender.ntFile(file)), "LUBM scale 1 not generated");
         long total = ntLines();
-        var noWitness = Contenders.workload("Q2-ASK");
-        var mixed = new java.util.ArrayList<>(Contenders.workload("Q14-ASK"));
-        mixed.addAll(Contenders.workload("Q1"));
+        var noWitness = Workloads.workload("Q2-ASK");
+        var mixed = new java.util.ArrayList<>(Workloads.workload("Q14-ASK"));
+        mixed.addAll(Workloads.workload("Q1"));
         for (String c : List.of("ntGraph", "ntFilter")) {
             Contenders.run(c, file, noWitness);
             assertEquals(total, StreamRdfContender.lastTriplesSeen, c + " Q2-ASK");

@@ -11,6 +11,8 @@ gain from pushdown.
 
 ## Contenders
 
+They live in the library, package `org.quarser.contenders` (`Contenders.run(name, file, queries)`), so any program can compare them. The LUBM workloads and data paths are test-side (`org.quarser.bench.Workloads`). RDF4J is an optional Maven dependency: add it yourself to use the `rdf4j` contender.
+
 All answer the same queries from the same JSON-LD file, parse time included, and return a `Result`.
 
 | name | what it does |

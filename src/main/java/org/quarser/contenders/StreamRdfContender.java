@@ -1,4 +1,4 @@
-package org.quarser.bench;
+package org.quarser.contenders;
 
 import org.apache.jena.graph.Graph;
 import org.apache.jena.graph.GraphMemFactory;
@@ -39,21 +39,21 @@ import java.util.Map;
  * Both stop early for bounded queries (ASK, LIMIT) by re-running Jena on the graph so far at geometric
  * checkpoints, see {@link Collector}. Benchmark code only.
  */
-final class StreamRdfContender {
+public final class StreamRdfContender {
     private StreamRdfContender() {}
 
     /**
      * The N-Triples twin of a flattened JSON-LD file: the same triples in the same order (written by
      * {@code OrderedNTriples}; generate with scripts/bench/ordered-nt.sh). The order matters for early exit.
      */
-    static Path ntFile(Path jsonld) { return jsonld.resolveSibling("dataset_docorder.nt"); }
+    public static Path ntFile(Path jsonld) { return jsonld.resolveSibling("dataset_docorder.nt"); }
 
     /** Triples the RIOT parser delivered in the last run (benchmark code, single-threaded use only). */
-    static long lastTriplesSeen;
+    public static long lastTriplesSeen;
 
-    static List<Result> graph(Path jsonld, List<Query> qs) { return run(jsonld, qs, false); }
+    public static List<Result> graph(Path jsonld, List<Query> qs) { return run(jsonld, qs, false); }
 
-    static List<Result> filter(Path jsonld, List<Query> qs) { return run(jsonld, qs, true); }
+    public static List<Result> filter(Path jsonld, List<Query> qs) { return run(jsonld, qs, true); }
 
     private static List<Result> run(Path jsonld, List<Query> qs, boolean filter) {
         Graph g = GraphMemFactory.createDefaultGraph();
@@ -79,12 +79,12 @@ final class StreamRdfContender {
     }
 
     /** Keeps a triple iff it matches some triple pattern of some query. Patterns are indexed by predicate. */
-    static final class PatternFilter extends StreamRDFBase {
+    public static final class PatternFilter extends StreamRDFBase {
         private final Map<Node, List<Triple>> byPredicate = new HashMap<>();
         private final List<Triple> anyPredicate = new ArrayList<>();
         private final Graph out;
 
-        PatternFilter(List<Query> qs, Graph out) {
+        public PatternFilter(List<Query> qs, Graph out) {
             this.out = out;
             for (Query q : qs) {
                 OpWalker.walk(Algebra.compile(q), new OpVisitorBase() {
@@ -102,7 +102,7 @@ final class StreamRdfContender {
         /** A variable (or blank-node variable) matches anything; a repeated variable is over-approximated, which is safe. */
         private static Node wild(Node n) { return Var.isVar(n) || n.isBlank() ? Node.ANY : n; }
 
-        boolean matches(Triple t) {
+        public boolean matches(Triple t) {
             List<Triple> ps = byPredicate.get(t.getPredicate());
             if (ps != null) for (Triple p : ps) if (p.matches(t)) return true;
             for (Triple p : anyPredicate) if (p.matches(t)) return true;

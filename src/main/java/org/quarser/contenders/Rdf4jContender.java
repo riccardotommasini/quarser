@@ -1,4 +1,4 @@
-package org.quarser.bench;
+package org.quarser.contenders;
 
 import org.apache.jena.datatypes.TypeMapper;
 import org.apache.jena.graph.Node;
@@ -30,10 +30,10 @@ import java.util.List;
  * Values are converted to Jena nodes and rendered by {@link Result#row}, so rows compare equal.
  * Benchmark code only: RDF4J is a test-scope dependency.
  */
-final class Rdf4jContender {
+public final class Rdf4jContender {
     private Rdf4jContender() {}
 
-    static List<Result> run(Path file, List<Query> qs) throws IOException {
+    public static List<Result> run(Path file, List<Query> qs) throws IOException {
         SailRepository repo = new SailRepository(new MemoryStore());
         try {
             try (SailRepositoryConnection c = repo.getConnection(); InputStream in = Files.newInputStream(file)) {

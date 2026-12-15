@@ -9,6 +9,9 @@ bind         PatternMatcher, TripleRouter, BindingJoin, Relation     uses: parse
 parse        streaming reader: tokens -> triples (TripleSink)        uses: jsonld
 jsonld       JSON-LD semantics: context, term expansion, literals    uses: nothing of ours
 baseline     Jena load-then-query engine (oracle and competitor)     uses: root
+contenders   every engine the benchmarks compare, behind one        uses: root, jsonld, parse, bind, engine, baseline
+             name (jena, streamGraph, rdf4j, ntGraph, ntFilter,
+             push*); RDF4J is an optional dependency
 root         Engine, Result (the contract between engines and the runner)   uses: nothing of ours
 ```
 
