@@ -6,6 +6,7 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## Next steps
 
+- [ ] Agentic regime (see [docs/MOTIVATION.md](docs/MOTIVATION.md)): add `ASK` and `LIMIT` with early exit (oracle: count = min(limit, total), rows subset of the full result); cold-start single-shot benchmark on 1 KB-1 MB documents with 1-3 queries; query-count axis N = 1..14 for the break-even. Success: a measured latency and memory table in that regime, with early-exit bytes avoided.
 - [ ] Join while parsing (symmetric hash join), so solutions appear as triples arrive and rows that cannot join can be pruned early. Measure whether it beats the post-parse join.
 - [ ] Turn the informal three-way timing into a real benchmark: JMH, LUBM scales above 1, memory measured, recorded manifest, the workload axis (N = 1, 5, 14 queries) and the break-even N against load-once. This is the stop-or-continue gate; the first informal signal is positive.
 - [ ] Compact LUBM (and WatDiv) with a context so the controlled case has a compact form; check the reader against it.
@@ -101,3 +102,8 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - Minimum heap at scale 25 (ALL14 / Q9): jena 6g/6g, streamGraph 2g/1g, pushNone 1g/512m, pushMatched 2g/512m, pushAll 2g/2g. Probe granularity is coarse (powers of two).
 - Limits: scale 50 has wide error bars (3 iterations, some +-100%); scale 50 not compared with Jena's answer; one machine; materialised data only; flattened JSON-LD only; heap probe is one run per heap size.
 - Reading: the idea holds for few queries per pass (2-3x over a same-reader graph, 2-4x less memory); with 14 queries in one pass the gain nearly vanishes, so the in-parse join and shared patterns are the next lever.
+
+### 2026-12-15 · Motivation recorded
+
+- Owner framing: agents write small queries over short-lived data; querying it directly is appealing. Written to `docs/MOTIVATION.md`. The VLDB keynote reference is the owner's report and is unverified.
+- Decision: include `ASK` and `LIMIT` (early exit) in scope; prioritise the cold-start agentic workload and Common Crawl route ahead of WatDiv. Not yet implemented.
