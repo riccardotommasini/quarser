@@ -1,0 +1,23 @@
+[
+  {
+    "@id": "http://ex.org/a", "@type": "http://ex.org/Person",
+    "http://ex.org/name": [{"@value": "Alice"}],
+    "http://ex.org/knows": [{"@id": "http://ex.org/b"}, {"@id": "http://ex.org/a"}],
+    "http://ex.org/self": {"@id": "http://ex.org/a"},
+    "http://ex.org/age": 30
+  },
+  {
+    "@id": "http://ex.org/b", "@type": "http://ex.org/Person",
+    "http://ex.org/name": [{"@value": "Bob"}],
+    "http://ex.org/knows": {"@id": "http://ex.org/c"},
+    "http://ex.org/self": {"@id": "http://ex.org/c"}
+  },
+  {
+    "@id": "http://ex.org/c", "@type": "http://ex.org/Person",
+    "http://ex.org/name": [{"@value": "Carol"}, {"@value": "Carol"}],
+    "http://ex.org/knows": {"@id": "http://ex.org/a"}
+  },
+  {"@id": "_:x", "http://ex.org/name": "anon", "http://ex.org/knows": {"@id": "http://ex.org/a"}},
+  {"http://ex.org/name": "embedded owner", "http://ex.org/knows": {"http://ex.org/name": "nested anon"}},
+  {"@id": "http://ex.org/loop", "http://ex.org/loop": {"@id": "http://ex.org/loop"}}
+]

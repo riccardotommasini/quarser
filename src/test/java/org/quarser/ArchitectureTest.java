@@ -21,8 +21,10 @@ class ArchitectureTest {
             "", Set.of(),
             "jsonld", Set.of(),
             "parse", Set.of("jsonld"),
+            "bind", Set.of("parse"),
+            "engine", Set.of("", "bind", "parse", "jsonld"),
             "baseline", Set.of(""),
-            "tools", Set.of("", "jsonld", "parse", "baseline"));   // entry points may use anything below them
+            "tools", Set.of("", "jsonld", "parse", "bind", "engine", "baseline"));   // entry points may use anything below them
 
     static final Pattern IMPORT = Pattern.compile("^import\\s+(?:static\\s+)?org\\.quarser\\.(?:([a-z]+)\\.)?[A-Z*]", Pattern.MULTILINE);
 

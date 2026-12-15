@@ -10,7 +10,6 @@ import org.quarser.Result;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /** Load-then-query with stock Jena. It is both the correctness oracle and the performance competitor. */
@@ -31,18 +30,14 @@ public final class JenaBaseline implements Engine {
             ResultSet rs = qe.execSelect();
             while (rs.hasNext()) {
                 QuerySolution qs = rs.next();
-                StringBuilder sb = new StringBuilder();
-                for (String v : vars) {
-                    if (sb.length() > 0) sb.append('\t');
-                    var n = qs.get(v);
-                    sb.append(n == null ? "" : render(n.asNode()));
+                Node[] values = new Node[vars.size()];
+                for (int i = 0; i < values.length; i++) {
+                    var n = qs.get(vars.get(i));
+                    values[i] = n == null ? null : n.asNode();
                 }
-                rows.add(sb.toString());
+                rows.add(Result.row(values));
             }
         }
-        Collections.sort(rows);
-        return new Result(vars, rows);
+        return Result.of(vars, rows);
     }
-
-    private static String render(Node n) { return n.isBlank() ? "_:b" : n.toString(); }
 }

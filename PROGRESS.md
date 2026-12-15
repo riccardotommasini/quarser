@@ -6,8 +6,8 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## Next steps
 
-- [ ] Implement one binder (`?s <p> ?o`) on top of `JsonLdTripleReader`, matching during parsing without building a graph, checked against the oracle on all eight shape queries (docs/SUBSET.md for what the reader supports).
-- [ ] Add a JMH benchmark with **three** contenders on a LUBM file: Jena JSON-LD reader plus query; the streaming reader plus an in-memory graph plus query; the pushdown binder. Done when a table of times with a recorded manifest exists. This is the stop-or-continue gate.
+- [ ] Join while parsing (symmetric hash join), so solutions appear as triples arrive and rows that cannot join can be pruned early. Measure whether it beats the post-parse join.
+- [ ] Turn the informal three-way timing into a real benchmark: JMH, LUBM scales above 1, memory measured, recorded manifest, the workload axis (N = 1, 5, 14 queries) and the break-even N against load-once. This is the stop-or-continue gate; the first informal signal is positive.
 - [ ] Compact LUBM (and WatDiv) with a context so the controlled case has a compact form; check the reader against it.
 - [ ] LUBM: generate larger scales (10, 25, 50...) and measure the memory limits of the in-memory converter and materialiser. Then WatDiv.
 - [ ] Add a nested (framed) JSON-LD serialisation; flat and expanded are identical for LUBM.
@@ -22,6 +22,16 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - Blank-node-aware result comparison not designed.
 
 ## History
+
+### 2026-12-15 · Pushdown engine with retention
+
+- Added `bind` (VarTable, CompiledPattern, PatternMatcher, TripleRouter, BindingJoin, Relation) and `engine` (PushdownEngine, QueryCompiler, Retention, UnsupportedQueryException); design in docs/ARCHITECTURE.md. `Retention` is a parameter: `NONE`, `MATCHED`, `ALL`. Parsing J for Q yields `Output(graph G, result R)`; `evaluateAll` serves several queries in one pass. `Result` now owns row rendering, so the baseline and the engine cannot format differently.
+- Supported queries: a plain SELECT over a BGP. OPTIONAL, FILTER, UNION, DISTINCT, LIMIT, ORDER BY, GROUP BY, VALUES, property paths, ASK, empty patterns all throw (11 tested).
+- Tests: 107, 0 failures, 0 skipped (`./mvnw -B verify`). `PushdownEngineTest` (60): 25 queries on a small committed fixture covering all eight shapes, repeated variables, a statement stated twice, literals, joins, a cycle, a cross product, duplicate-keeping projection, an unbound projected variable, a ground pattern; each result equals Jena's exactly and is the same under all three retentions. LUBM Q1–Q14 each equal Jena's on the materialised scale 1 data, and all 14 in one pass equal the separate runs. Retention: `NONE` leaves G empty, `ALL` is isomorphic to Jena's parse, `MATCHED` is a strict subgraph from which Jena returns the same R. Compact document with a provided context matches Jena.
+- A test bug, not an engine bug: comparing the `MATCHED` and `ALL` graphs by triple identity failed on anonymous blank nodes, which differ between two parses; ground triples are compared instead.
+- **Informal timing, not a benchmark** (one warm JVM, no JMH, LUBM scale 1 materialised, 22 MB, median of 5 runs after 2 warm-ups). A = Jena reader + Jena query; B = our streaming reader into a graph + Jena query (the fair contender for a pushdown claim); C = pushdown, retention NONE. Q1: 481 / 71 / 24 ms. Q9: 471 / 78 / 35 ms. Q14: 454 / 73 / 26 ms. Q1–Q14 in one pass: 559 / 111 / 73 ms. `MATCHED` and `ALL` cost about as much as B (e.g. 105 and 119 ms for the 14 queries), so keeping the graph removes most of the gain.
+- Reading: pushdown beats stream-plus-graph by about 1.5x (14 queries) to 3x (single queries) here, and most of the 6 to 20x gap to Jena is the leaner reader. The gain shrinks as more queries share the pass, because the matching work grows while the graph cost does not. Caveats: one small scale, one dataset, JIT and GC noise, the queries run on a materialised graph, and the break-even number of queries against load-once is not yet measured (14 queries in one pass is still 1.5x ahead).
+- Not done: JMH benchmark, larger scales, in-parse join, WatDiv, real data.
 
 ### 2026-12-15 · Context support and layering
 
