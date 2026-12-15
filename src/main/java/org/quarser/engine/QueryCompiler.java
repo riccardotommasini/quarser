@@ -7,6 +7,7 @@ import org.apache.jena.sparql.algebra.Algebra;
 import org.apache.jena.sparql.algebra.Op;
 import org.apache.jena.sparql.algebra.op.OpBGP;
 import org.apache.jena.sparql.algebra.op.OpProject;
+import org.apache.jena.sparql.algebra.op.OpSlice;
 import org.quarser.bind.CompiledPattern;
 import org.quarser.bind.VarTable;
 
@@ -14,24 +15,29 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Turns a SPARQL query into patterns. Accepts a plain SELECT over one basic graph pattern and
- * nothing else: OPTIONAL, FILTER, UNION, DISTINCT, LIMIT, ORDER BY, GROUP BY, VALUES, property
+ * Turns a SPARQL query into patterns. Accepts a SELECT or ASK over one basic graph pattern, with an
+ * optional LIMIT, and nothing else: OPTIONAL, FILTER, UNION, DISTINCT, OFFSET, ORDER BY, GROUP BY, VALUES, property
  * paths and the other query forms throw {@link UnsupportedQueryException}.
  */
 final class QueryCompiler {
     private QueryCompiler() {}
 
-    record Compiled(VarTable vars, List<CompiledPattern> patterns, List<String> resultVars) {}
+    /** {@code limit} is Integer.MAX_VALUE when absent; an ASK is a query with limit 1 whose answer is whether any solution exists. */
+    record Compiled(VarTable vars, List<CompiledPattern> patterns, List<String> resultVars, boolean ask, int limit) {
+        boolean bounded() { return limit != Integer.MAX_VALUE; }
+    }
 
     static Compiled compile(Query q) {
-        if (!q.isSelectType()) throw unsupported("only SELECT queries");
+        if (!q.isSelectType() && !q.isAskType()) throw unsupported("only SELECT and ASK queries");
         if (q.isDistinct() || q.isReduced()) throw unsupported("DISTINCT/REDUCED");
-        if (q.hasLimit() || q.hasOffset()) throw unsupported("LIMIT/OFFSET");
+        if (q.hasOffset()) throw unsupported("OFFSET");
+        if (q.hasLimit() && q.getLimit() < 0) throw unsupported("a negative LIMIT");
         if (q.hasOrderBy()) throw unsupported("ORDER BY");
         if (q.hasGroupBy() || q.hasHaving() || q.hasAggregators()) throw unsupported("GROUP BY/HAVING/aggregates");
         if (q.hasValues()) throw unsupported("VALUES");
 
         Op op = Algebra.compile(q);
+        if (op instanceof OpSlice sl) op = sl.getSubOp();
         if (op instanceof OpProject pr) op = pr.getSubOp();
         if (!(op instanceof OpBGP bgp)) throw unsupported("anything but a basic graph pattern (found " + op.getName() + ")");
         List<Triple> triples = bgp.getPattern().getList();
@@ -40,7 +46,9 @@ final class QueryCompiler {
         VarTable vars = new VarTable();
         List<CompiledPattern> patterns = new ArrayList<>();
         for (Triple t : triples) patterns.add(pattern(t, vars));
-        return new Compiled(vars, patterns, q.getResultVars());
+        boolean ask = q.isAskType();
+        int limit = ask ? 1 : q.hasLimit() ? (int) Math.min(q.getLimit(), Integer.MAX_VALUE - 1) : Integer.MAX_VALUE;
+        return new Compiled(vars, patterns, ask ? List.of("ASK") : q.getResultVars(), ask, limit);
     }
 
     private static CompiledPattern pattern(Triple t, VarTable vars) {

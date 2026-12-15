@@ -6,7 +6,7 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## Next steps
 
-- [ ] Agentic regime (see [docs/MOTIVATION.md](docs/MOTIVATION.md)): add `ASK` and `LIMIT` with early exit (oracle: count = min(limit, total), rows subset of the full result); cold-start single-shot benchmark on 1 KB-1 MB documents with 1-3 queries; query-count axis N = 1..14 for the break-even. Success: a measured latency and memory table in that regime, with early-exit bytes avoided.
+- [ ] Agentic regime, remaining after ASK/LIMIT (see [docs/MOTIVATION.md](docs/MOTIVATION.md)): cold-start single-shot benchmark on 1 KB-1 MB documents with 1-3 queries; query-count axis N = 1..14 for the break-even. Success: a measured latency and memory table in that regime, with early-exit bytes avoided.
 - [ ] Join while parsing (symmetric hash join), so solutions appear as triples arrive and rows that cannot join can be pruned early. Measure whether it beats the post-parse join.
 - [ ] Turn the informal three-way timing into a real benchmark: JMH, LUBM scales above 1, memory measured, recorded manifest, the workload axis (N = 1, 5, 14 queries) and the break-even N against load-once. This is the stop-or-continue gate; the first informal signal is positive.
 - [ ] Compact LUBM (and WatDiv) with a context so the controlled case has a compact form; check the reader against it.
@@ -107,3 +107,11 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 - Owner framing: agents write small queries over short-lived data; querying it directly is appealing. Written to `docs/MOTIVATION.md`. The VLDB keynote reference is the owner's report and is unverified.
 - Decision: include `ASK` and `LIMIT` (early exit) in scope; prioritise the cold-start agentic workload and Common Crawl route ahead of WatDiv. Not yet implemented.
+
+### 2026-12-15 · ASK and LIMIT with early exit
+
+- Added `ASK` and `SELECT ... LIMIT k` (`QueryCompiler`), a limit-aware join (`BindingJoin.join(relations, limit)`), a binding-change counter in `TripleRouter`, `StopParsing`, and per-query completion checks in `PushdownEngine`. `Output`/`MultiOutput` now report `stoppedEarly` and `triplesSeen`. `JenaBaseline` answers `ASK`. Design in `docs/ARCHITECTURE.md`.
+- Checks run: full suite 164 tests, 0 failures, 0 skipped (37 new in `PushdownEarlyExitTest`: ASK equals Jena in all retention modes; LIMIT row count and subset property; early exit asserted; LUBM(1) Q1-Q14 as ASK and with several limits). One mutation (accept a join result with fewer than `limit` solutions) failed 19 tests, so the tests do bite.
+- First signal, LUBM(1) materialised, `LIMIT 1`, retention NONE (a single test run, not a benchmark): Q14 parsed 747 of 137,961 triples (0.54%), Q9 10,447 (7.6%), Q6 17 (0.01%). Document order helps here (LUBM lists one entity's triples together); this is a best case and the cold-start benchmark must measure time, not triples.
+- Limits: OFFSET, DISTINCT and ORDER BY refused; early exit needs every query in the pass bounded; G is partial after an early stop. A no-witness `ASK` reads the whole document.
+- Next: join during parsing (user's order), then the cold-start benchmark.

@@ -155,12 +155,14 @@ class PushdownEngineTest {
             "SELECT * { ?s ex:name ?n FILTER (?n != \"x\") }",
             "SELECT DISTINCT ?s { ?s ex:name ?n }",
             "SELECT * { { ?s ex:name ?n } UNION { ?s ex:age ?n } }",
-            "SELECT * { ?s ex:name ?n } LIMIT 1",
+            "SELECT * { ?s ex:name ?n } OFFSET 1",
+            "SELECT * { ?s ex:name ?n } LIMIT 1 OFFSET 1",
             "SELECT * { ?s ex:name ?n } ORDER BY ?n",
             "SELECT * { ?s ex:knows+ ?o }",
             "SELECT (COUNT(*) AS ?c) { ?s ex:name ?n }",
             "SELECT * { }",
-            "ASK { ?s ex:name ?n }",
+            "ASK { ?s ex:name ?n FILTER (?n != \"x\") }",
+            "CONSTRUCT { ?s ex:p ?n } WHERE { ?s ex:name ?n }",
             "SELECT * { VALUES ?s { ex:a } ?s ex:name ?n }"})
     void refusesWhatItDoesNotEvaluate(String query) {
         assertThrows(UnsupportedQueryException.class, () -> new PushdownEngine().run(SMALL, q(query)), query);

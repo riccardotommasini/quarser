@@ -12,19 +12,22 @@ import java.util.*;
 public final class BindingJoin {
     private BindingJoin() {}
 
-    public static Relation join(List<Relation> relations) {
+    public static Relation join(List<Relation> relations) { return join(relations, Integer.MAX_VALUE); }
+
+    /** As {@link #join(List)} but stops after {@code limit} solutions (any {@code limit} of them). */
+    public static Relation join(List<Relation> relations, int limit) {
         if (relations.isEmpty()) throw new IllegalArgumentException("no patterns to join");
         List<Relation> rest = new ArrayList<>(relations);
         Relation cur = take(rest, null);
         while (!rest.isEmpty()) {
             Relation next = take(rest, cur);
-            cur = hashJoin(cur, next);
+            cur = hashJoin(cur, next, rest.isEmpty() ? limit : Integer.MAX_VALUE);
             if (cur.rows().isEmpty()) {            // nothing can come back; keep the columns of the rest for projection
                 for (Relation r : rest) cur = new Relation(union(cur.vars(), r.vars()), cur.rows());
                 break;
             }
         }
-        return cur;
+        return limit < cur.size() ? new Relation(cur.vars(), new ArrayList<>(cur.rows().subList(0, limit))) : cur;
     }
 
     /** Remove and return the smallest relation connected to {@code cur} (the smallest overall if none is). */
@@ -54,7 +57,10 @@ public final class BindingJoin {
     }
 
     /** Build a hash table on {@code b} (the smaller, connected side), probe it with the rows of {@code a}. */
-    static Relation hashJoin(Relation a, Relation b) {
+    static Relation hashJoin(Relation a, Relation b) { return hashJoin(a, b, Integer.MAX_VALUE); }
+
+    /** As above, stopping once {@code limit} rows are produced. */
+    static Relation hashJoin(Relation a, Relation b, int limit) {
         List<int[]> shared = new ArrayList<>();            // {column in a, column in b}
         List<Integer> bOnly = new ArrayList<>();           // columns of b that are new
         for (int j = 0; j < b.vars().length; j++) {
@@ -66,7 +72,8 @@ public final class BindingJoin {
         List<Node[]> out = new ArrayList<>();
 
         if (shared.isEmpty()) {                            // cross product
-            for (Node[] ra : a.rows()) for (Node[] rb : b.rows()) out.add(combine(ra, rb, bOnly));
+            cross:
+            for (Node[] ra : a.rows()) for (Node[] rb : b.rows()) { if (out.size() >= limit) break cross; out.add(combine(ra, rb, bOnly)); }
             return new Relation(outVars, out);
         }
         Map<Key, List<Node[]>> table = new HashMap<>();
@@ -79,7 +86,8 @@ public final class BindingJoin {
             Node[] k = new Node[shared.size()];
             for (int x = 0; x < k.length; x++) k[x] = ra[shared.get(x)[0]];
             List<Node[]> hits = table.get(new Key(k));
-            if (hits != null) for (Node[] rb : hits) out.add(combine(ra, rb, bOnly));
+            if (hits != null) for (Node[] rb : hits) { if (out.size() >= limit) break; out.add(combine(ra, rb, bOnly)); }
+            if (out.size() >= limit) break;
         }
         return new Relation(outVars, out);
     }

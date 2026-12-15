@@ -31,3 +31,13 @@ Not yet: joining while parsing (the join is after the document), an index on `(p
 - **The extension point is `TripleSink`.** Anything that wants triples as they are parsed implements it: a graph builder, a counter, a binder. The reader does not know what consumes its output.
 - **Unsupported input throws `UnsupportedJsonLdException`** at the lowest layer that notices it. No layer guesses or skips.
 - **Engines are interchangeable through `Engine`.** Benchmarks and tests see only that interface.
+
+## Query forms and early exit
+
+Supported: `SELECT` or `ASK` over one basic graph pattern, with an optional `LIMIT`. Refused with `UnsupportedQueryException`: `OFFSET`, `DISTINCT`, `ORDER BY`, aggregates, `OPTIONAL`, `FILTER`, `UNION`, `VALUES`, paths, `CONSTRUCT`, `DESCRIBE`. An `ASK` result is one row, `true` or `false`, under the variable `ASK`.
+
+A query is *bounded* if it is an `ASK` (needs 1 solution) or has a `LIMIT k` (needs k). When every query in a pass is bounded, the engine checks after each triple that added a binding whether a bounded query now has enough solutions, and throws `StopParsing` (caught in `PushdownEngine`) once all have. Any solution found mid-parse is a solution of the final graph (a BGP is monotonic), so k of them are a valid answer. A single-pattern query is answered by the first k bindings; a multi-pattern one by a limited join, retried only when its matches have grown by about an eighth, so total join work stays small. One unbounded query in the set disables early exit for the pass.
+
+`Output.stoppedEarly` and `triplesSeen` report what happened. After an early stop, G is only what had been parsed (`NONE`: empty; `MATCHED`/`ALL`: a prefix of the document's graph), so it no longer re-answers the query in general.
+
+`LIMIT` without `ORDER BY` has no unique answer; tests check count = min(k, total) and that every row belongs to the full result. Jena's `ASK` is the oracle for `ASK`.

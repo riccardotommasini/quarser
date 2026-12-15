@@ -24,6 +24,11 @@ public final class JenaBaseline implements Engine {
     }
 
     public static Result evaluate(Model model, Query query) {
+        if (query.isAskType()) {
+            try (QueryExecution qe = QueryExecutionFactory.create(query, model)) {
+                return Result.of(List.of("ASK"), List.of(Boolean.toString(qe.execAsk())));
+            }
+        }
         List<String> vars = query.getResultVars();
         List<String> rows = new ArrayList<>();
         try (QueryExecution qe = QueryExecutionFactory.create(query, model)) {

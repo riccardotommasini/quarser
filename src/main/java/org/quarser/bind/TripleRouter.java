@@ -17,6 +17,7 @@ public final class TripleRouter implements TripleSink {
     private final Map<Node, PatternMatcher[]> byPredicate = new HashMap<>();
     private final PatternMatcher[] anyPredicate;
     private final TripleSink matchedSink;
+    private long version;                                // grows whenever some pattern gained a new binding
 
     /** @param matchedSink receives each triple that matched at least one pattern; may be null */
     public TripleRouter(List<PatternMatcher> matchers, TripleSink matchedSink) {
@@ -31,12 +32,15 @@ public final class TripleRouter implements TripleSink {
         this.matchedSink = matchedSink;
     }
 
+    /** Changes exactly when a triple added a new binding to some pattern. */
+    public long version() { return version; }
+
     @Override
     public void triple(Node s, Node p, Node o) {
         boolean matched = false;
         PatternMatcher[] ms = byPredicate.get(p);
-        if (ms != null) for (PatternMatcher m : ms) matched |= m.offer(s, p, o);
-        for (PatternMatcher m : anyPredicate) matched |= m.offer(s, p, o);
+        if (ms != null) for (PatternMatcher m : ms) { int n = m.size(); matched |= m.offer(s, p, o); if (m.size() != n) version++; }
+        for (PatternMatcher m : anyPredicate) { int n = m.size(); matched |= m.offer(s, p, o); if (m.size() != n) version++; }
         if (matched && matchedSink != null) matchedSink.triple(s, p, o);
     }
 }

@@ -62,6 +62,9 @@ public final class PatternMatcher {
     /** The constant predicate, or null if the predicate is a variable (used for routing). */
     public Node constantPredicate() { return cp; }
 
+    /** Number of distinct bindings kept so far. */
+    public int size() { return rows.size(); }
+
     public Relation relation() { return new Relation(rowVars, rows); }
 
     private record Row(Node[] values) {
