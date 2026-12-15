@@ -9,7 +9,8 @@ Written 2026-12-15. Motivation: [MOTIVATION.md](MOTIVATION.md). The aim is docum
 | **LUBM-doc** (`lubm_sets.py`) | LUBM(1) materialised, split into documents | built and validated (below) |
 | **LUBM-compact** | the same graph compacted, with a context | built and validated |
 | **WatDiv** | generated RDF, 20 basic query templates | leads checked, nothing downloaded |
-| **Route 1: web JSON-LD** | JSON-LD blocks extracted from Common Crawl pages | not started |
+| **Route 1: web JSON-LD** | JSON-LD blocks extracted from Common Crawl pages | not started; WDC page read, see below |
+| **wild-json-ld** | 26 hand-picked real documents from many sites | cloned locally; reader coverage measured (below) |
 | **Route 2: native collection** | a published JSON-LD collection | candidates only, nothing downloaded |
 
 ## LUBM-doc and LUBM-compact (built)
@@ -53,3 +54,23 @@ No published query set exists, so generate and freeze:
 - Warm: the same documents in a JMH loop, to separate JVM start-up from algorithm.
 - Many documents: a directory of slices processed one after another, reporting totals and per-document median.
 - Not built yet: the harness (it changes `src/test`, held back until the overnight run has finished).
+
+## Sources read on 2026-12-15 (user-supplied links)
+
+**Web Data Commons, October 2024 corpus** (https://webdatacommons.org/structureddata/2024-12/stats/how_to_get_the_data.html). Embedded JSON-LD is provided as gzipped N-Quads, "a variation of the N-Quads format": the original JSON-LD text is **not** kept, which confirms the caution above. Files are about 100 MB each; the page states 13,396 files and 1.4 TB in total (its table sums to 13,392) and 7,462 files and 751 GB for `html-embedded-jsonld`. Download with `wget -i` on a per-format list under `/structureddata/2024-12/files/`. Extraction code: Web-based-Systems-Group/WDCFramework. The page states no licence, no citation request, and nothing on `@context` handling; it names no crawl. Use for content statistics and class subsets only, and label any query set derived from it as generated shape.
+
+**wild-json-ld** (https://github.com/rdmpage/wild-json-ld, commit b218946, 2025-12-04). A README plus about 26 example files served by real sites (Bionomia, Catalogue of Life, CiNii, Dryad, ORCID, Zenodo, WorldCat, SciGraph, ...). The README says some files are truncated or hand-edited, some are "not valid RDF", and some may have changed since. Two `.nt` files are conversions. **No licence is visible on the page: do not redistribute; keep a local clone in `data/wild/` (git-ignored).** Small (0.5-20 KB each), so it is a robustness corpus, not a performance set.
+
+### Reader coverage on wild-json-ld (executed, scratch harness, no context supplied)
+
+The reader parsed 4 of 26 files and refused 22, each with a reason:
+
+| Reason | Files |
+|---|---|
+| remote `@context` (`http://schema.org`, `https://schema.org/`, ...) | 12 |
+| terms not defined (no usable context in the file) | 6 |
+| scoped `@context` inside a node | 2 |
+| `@base`, or `@container` in a term definition | 2 (one each) |
+| accepted | 4 (`Gerald R. Allen`, `bionomia`, `cinii`, `knb`; 47-139 triples) |
+
+Reading: real web JSON-LD mostly points at the schema.org context by URL. The project assumption "the context is provided" is therefore the decisive feature for real data: a bundled schema.org context would unlock about half of these files. Not yet checked: whether the schema.org context itself stays inside the supported term-definition subset (it may use constructs such as `@container`). Correctness of the 4 accepted files against Jena was not checked either.

@@ -17,6 +17,7 @@ All answer the same queries from the same JSON-LD file, parse time included, and
 |---|---|
 | `jena` | Jena's JSON-LD reader builds a graph, Jena executes the queries. What a user gets by default. |
 | `streamGraph` | Our streaming reader builds a graph, Jena executes the queries. Isolates the effect of pushdown from the effect of a leaner reader (it skips Jena's full JSON-LD processing). |
+| `rdf4j` | RDF4J 5.3.3: Rio's JSON-LD parser into an in-memory store (no inference), RDF4J's SPARQL engine. A second stock engine, so a result is not specific to Jena. Rows are converted to Jena nodes and rendered by `Result`, so they compare equal. Test-scope dependency only (6.x needs Java 25). |
 | `pushNone` | Quarser, retention `NONE`: matches during parsing, keeps only the bindings. |
 | `pushStar` | As `pushNone`, plus `Subjects.UNIQUE`: patterns sharing a subject variable are joined when the node ends. Valid on flattened data only (each subject once). |
 | `pushMatched` | Quarser, retention `MATCHED`: also keeps the triples that matched some pattern. |
@@ -52,3 +53,14 @@ python3 plots/make_plots.py --jmh 'bench-results/jmh-*.json' --minheap 'bench-re
 - The joins happen after parsing. Joining during parsing is not implemented.
 - Single machine (see the manifest in PROGRESS.md), one JVM, warm file cache, results rendered to strings by every contender.
 - The queries are fixed and few; the break-even number of queries against a load-once baseline has not been measured beyond 1 and 14.
+
+## Baselines still to add (venue review, 2026-12-15)
+
+Not built; tool versions and JSON-LD support unchecked. In priority order.
+
+1. N-Triples through Jena RIOT `StreamRDF` with a filter and early stop: separates format from pushdown, and is the fair opponent for ASK/LIMIT.
+2. A hand-coded matcher for Q1, Q9, Q14: the lower bound a generic pushdown engine should approach.
+3. Python `rdflib` and a generic JSON route, in the cold-start regime (1 KB-1 MB, 1-3 queries). This is what an agent would use.
+4. A fast native store such as Oxigraph (check JSON-LD support).
+5. VLDB: DuckDB `read_json` with hand-translated SQL, `jq --stream`, SQLite JSON1 (not SPARQL: say so); larger scales and WatDiv.
+6. ISWC: SPARQL Anything, an RML engine (RMLMapper, RMLStreamer or morph-kgc) then SPARQL; real data with contexts. RSP engines are optional.

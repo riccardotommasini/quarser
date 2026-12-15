@@ -6,6 +6,8 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## Next steps
 
+- [ ] Baselines for VLDB/ISWC, in the order listed in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#baselines-still-to-add-venue-review-2026-12-15): `StreamRDF` with early stop, a hand-coded matcher, `rdflib` cold start, then DuckDB (VLDB) or SPARQL Anything (ISWC). Success: each contender returns Jena's rows on LUBM(1) before it is timed.
+- [ ] Run `rdf4j` in JMH (scales 1/10/25, then the heap probe); it is not in `scripts/bench/min-heap.sh` yet.
 - [ ] Agentic regime, remaining after ASK/LIMIT (see [docs/MOTIVATION.md](docs/MOTIVATION.md)): cold-start single-shot benchmark on 1 KB-1 MB documents with 1-3 queries; query-count axis N = 1..14 for the break-even. Success: a measured latency and memory table in that regime, with early-exit bytes avoided.
 - [ ] Joins, narrowed by the 2026-12-15 profile: (1) done, see the star entry below: JMH `pushStar` runs still to do (scales 1/10/25/50, plus the heap probe); (2) an incremental join only for bounded queries (exact early exit). A general symmetric hash join is not planned: it saves no memory and no asymptotic time. Success: a measured gain over the batch join on Q9 and the 14-query pass, with identical results.
 - [ ] Turn the informal three-way timing into a real benchmark: JMH, LUBM scales above 1, memory measured, recorded manifest, the workload axis (N = 1, 5, 14 queries) and the break-even N against load-once. This is the stop-or-continue gate; the first informal signal is positive.
@@ -24,6 +26,12 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## History
 
+### 2026-12-15 · RDF4J contender and baseline plan
+
+- Added `rdf4j` to `Contenders.NAMES` and `PushdownBenchmark` (`Rdf4jContender`: Rio JSON-LD into a MemoryStore, RDF4J SPARQL). RDF4J is a test-scope dependency, version 5.3.3: 6.1.0 compiled to class version 69 (Java 25) and failed on JDK 21.
+- `Rdf4jContenderTest`: RDF4J rows equal Jena's for LUBM(1) Q1-Q14 (ran, not skipped). `./mvnw -B verify`: 226 tests, 0 failures, 0 skipped.
+- Not run: any RDF4J timing or heap measurement. Not changed: `scripts/bench/min-heap.sh`. The queued `overnight.sh` run (waiting for 23:00) will include `rdf4j` through `NAMES`, so it will take longer.
+- Recorded the baseline review for VLDB/ISWC in docs/BENCHMARKS.md. The list is from my judgement; tool versions and JSON-LD support were not checked.
 ### 2026-12-15 · Quickstart
 
 - Added `org.quarser.quickstart.Quickstart` (six sections: evaluate while parsing, the three retention modes, several queries in one pass, a compact document with a provided context, agreement with Jena, what is refused), its data under `src/main/resources/quickstart/`, `scripts/quickstart.sh`, and a README section with the tour's real output.
@@ -133,3 +141,9 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - Informal measurements, one JVM, LUBM 10 and 25, retention NONE, not JMH. Time (best of 9): Q1 289 ms in both modes; Q9 429 to 365 ms; 14-query pass 856 to 755 ms. `UNIQUE_CHECKED` is as slow as batch or slower (the closed set). Allocation did not fall (14-query pass 1133 to 1260 MB: per-node scratch costs what the saved rows cost). Smallest heap that completes at scale 25 (power-of-two-ish steps): Q1 32m in both; Q9 384m to 128m; 14-query pass 1g to 384m.
 - Reading: the gain is memory, about 3x lower for multi-pattern queries, plus 12-15% time where several patterns share a subject; nothing for Q1 or single-pattern Q14 where the reader dominates. Not a time win in general. Next: JMH with `pushStar` to confirm, then decide whether per-node allocation can be cut (reuse scratch) before the cold-start benchmark.
 - Limits: unique-subjects assumption; the checked mode defeats the memory saving; figures are informal.
+
+### 2026-12-15 · Real-data sources read; reader coverage on wild-json-ld
+
+- Read the Web Data Commons Oct 2024 "how to get the data" page and the `rdmpage/wild-json-ld` repo (commit b218946). WDC embedded JSON-LD is N-Quads only (751 GB, 7,462 files), so Route 1 still means extracting from Common Crawl. Details in `docs/BENCHMARK-SETS.md`.
+- Executed (scratch harness, not committed): our reader on the 26 `.json` files of wild-json-ld with no context supplied: 4 accepted, 22 refused (12 remote `@context`, 6 undefined terms, 2 scoped contexts, 1 `@base`, 1 `@container`). Parsed output not compared with Jena yet. No licence found for the repo: local use only.
+- Finding: real documents depend on remote contexts, mainly schema.org. Next: obtain the schema.org context (provided locally, not fetched at parse time), check which of its term definitions exceed the supported subset, and re-run this coverage table with it supplied. Success: coverage count with the context supplied, and Jena-equal results on every accepted file.
