@@ -1,0 +1,59 @@
+{
+  "@graph": [
+    {
+      "@id": "ex:alice",
+      "@type": [
+        "Person",
+        "ex:Other",
+        "Thing"
+      ],
+      "name": "Alice",
+      "age": [
+        "31",
+        32
+      ],
+      "knows": [
+        "ex:bob",
+        "_:b1",
+        {
+          "@id": "ex:carol"
+        },
+        "http://abs.example/dave"
+      ],
+      "kind": [
+        "Person",
+        "ex:Other",
+        "plainword"
+      ],
+      "born": "2001-02-03",
+      "nickname": "Al",
+      "ex:direct": {
+        "@value": "v",
+        "@language": "fr"
+      },
+      "ex:year": {
+        "@value": "2020",
+        "@type": "xsd:gYear"
+      },
+      "ex:flag": true,
+      "ex:ratio": 0.5,
+      "gone": "dropped value",
+      "http://abs.example/p": "absolute key"
+    },
+    {
+      "name": "late id",
+      "@id": "_:b1"
+    },
+    {
+      "@id": "ex:carol",
+      "friend": {
+        "name": "Embedded",
+        "@type": "Person",
+        "@id": "ex:dave"
+      },
+      "pet": {
+        "name": "no id"
+      }
+    }
+  ]
+}

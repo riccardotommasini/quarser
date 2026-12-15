@@ -25,12 +25,15 @@ Tested: `./mvnw -B verify` passed, 10 tests, 0 failures (see PROGRESS.md for dat
 src/main/java/org/quarser/Engine.java            contract every engine satisfies
 src/main/java/org/quarser/Result.java            canonical, comparable result
 src/main/java/org/quarser/baseline/JenaBaseline  load-then-query oracle
+src/main/java/org/quarser/jsonld/                JSON-LD semantics: context, term expansion, literals
 src/main/java/org/quarser/parse/                 streaming JSON-LD triple reader (see docs/SUBSET.md)
 src/main/java/org/quarser/tools/                 RdfToJsonLd, Materialise, RunQueries
 src/test/resources/                              99-triple fixture, 8 pattern-shape queries
 queries/lubm/                                    LUBM Q1-Q14 (stock univ-bench namespace)
 scripts/lubm/                                    generate, convert and materialise LUBM data
 docs/LESSONS.md                                  lessons from the earlier variants
+docs/ARCHITECTURE.md                             layers and dependency rules (enforced by a test)
+docs/SUBSET.md                                   supported JSON-LD and context subset
 docs/DATASETS.md                                 evaluation dataset plan
 data/                                            (git-ignored) downloaded and generated data
 ```

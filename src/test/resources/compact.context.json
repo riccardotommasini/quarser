@@ -1,0 +1,15 @@
+{
+  "@context": {
+    "@vocab": "http://ex.org/vocab#",
+    "@language": "en",
+    "ex": "http://ex.org/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "Person": "ex:Person",
+    "name": "ex:name",
+    "age": {"@id": "ex:age", "@type": "xsd:integer"},
+    "knows": {"@id": "ex:knows", "@type": "@id"},
+    "kind": {"@id": "ex:kind", "@type": "@vocab"},
+    "born": {"@id": "ex:born", "@type": "xsd:date"},
+    "gone": null
+  }
+}

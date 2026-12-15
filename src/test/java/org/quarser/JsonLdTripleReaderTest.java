@@ -8,8 +8,10 @@ import org.apache.jena.riot.RDFDataMgr;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.quarser.jsonld.ContextParser;
+import org.quarser.jsonld.JsonLdContext;
 import org.quarser.parse.JsonLdTripleReader;
-import org.quarser.parse.UnsupportedJsonLdException;
+import org.quarser.jsonld.UnsupportedJsonLdException;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -26,10 +28,12 @@ class JsonLdTripleReaderTest {
 
     record Parsed(Graph graph, long emitted) {}
 
-    static Parsed stream(Path file) throws IOException {
+    static Parsed stream(Path file) throws IOException { return stream(file, JsonLdContext.NONE); }
+
+    static Parsed stream(Path file, JsonLdContext ctx) throws IOException {
         Graph g = GraphMemFactory.createDefaultGraph();
         try (InputStream in = Files.newInputStream(file)) {
-            long n = JsonLdTripleReader.read(in, (s, p, o) -> g.add(Triple.create(s, p, o)));
+            long n = JsonLdTripleReader.read(in, ctx, (s, p, o) -> g.add(Triple.create(s, p, o)));
             return new Parsed(g, n);
         }
     }
@@ -40,9 +44,12 @@ class JsonLdTripleReaderTest {
         return g;
     }
 
-    static void assertSameGraph(Path file) throws IOException {
-        Graph expected = jena(file);
-        Graph actual = stream(file).graph();
+    static void assertSameGraph(Path file) throws IOException { assertSameGraph(file, file, JsonLdContext.NONE); }
+
+    /** Jena reads {@code oracleFile}; the streaming reader reads {@code file} with {@code ctx}. */
+    static void assertSameGraph(Path file, Path oracleFile, JsonLdContext ctx) throws IOException {
+        Graph expected = jena(oracleFile);
+        Graph actual = stream(file, ctx).graph();
         assertEquals(expected.size(), actual.size(), "triple count differs for " + file);
         assertTrue(expected.isIsomorphicWith(actual),
                 "graphs are not isomorphic for " + file + "\nonly in Jena:   " + only(expected, actual)
@@ -59,6 +66,52 @@ class JsonLdTripleReaderTest {
     @Test
     void handWrittenFixtureMatchesJena() throws IOException {
         assertSameGraph(Path.of("src/test/resources/expanded-small.jsonld"));
+    }
+
+    static final Path RES = Path.of("src/test/resources");
+    static final Path CTX_END = RES.resolve("compact-end.jsonld");   // context last; Jena is the oracle for all variants
+    static JsonLdContext provided() throws IOException { return ContextParser.load(RES.resolve("compact.context.json")); }
+
+    @Test
+    void oldCompactFixtureWithContextFirstMatchesJena() throws IOException {
+        assertSameGraph(RES.resolve("dataset_flattened.jsonld"));          // context adopted from the document
+    }
+
+    @Test
+    void contextAtTheEndWithProvidedContextMatchesJena() throws IOException {
+        assertSameGraph(CTX_END, CTX_END, provided());                     // trailing context checked, not used
+    }
+
+    @Test
+    void documentWithoutAnyContextAndProvidedContextMatchesJena() throws IOException {
+        assertSameGraph(RES.resolve("compact-nocontext.jsonld"), CTX_END, provided());
+    }
+
+    @Test
+    void contextAtTheStartIsAdoptedWhenNoneProvided() throws IOException {
+        assertSameGraph(RES.resolve("compact-start.jsonld"), CTX_END, JsonLdContext.NONE);
+    }
+
+    @Test
+    void contextAtTheStartAndProvidedMatchesJena() throws IOException {
+        assertSameGraph(RES.resolve("compact-start.jsonld"), CTX_END, provided());
+    }
+
+    @Test
+    void contextAtTheEndWithoutProvidedContextIsRejected() {
+        assertThrows(UnsupportedJsonLdException.class, () -> stream(CTX_END));
+    }
+
+    @Test
+    void documentWithoutContextAndNoneProvidedIsRejected() {
+        assertThrows(UnsupportedJsonLdException.class, () -> stream(RES.resolve("compact-nocontext.jsonld")));
+    }
+
+    @Test
+    void inlineContextThatDiffersFromTheProvidedOneIsRejected() throws IOException {
+        JsonLdContext other = ContextParser.fromJson(
+                "{\"@vocab\": \"http://other.example/\", \"ex\": \"http://ex.org/\"}");
+        assertThrows(UnsupportedJsonLdException.class, () -> stream(RES.resolve("compact-start.jsonld"), other));
     }
 
     @Test
@@ -83,7 +136,8 @@ class JsonLdTripleReaderTest {
 
     @Test
     void rejectsWhatItDoesNotSupportInsteadOfGuessing() {
-        rejects("{\"@context\": {\"n\": \"http://ex.org/n\"}, \"@id\": \"http://ex.org/a\", \"n\": \"x\"}");
+        rejects("[{\"@context\": {\"n\": \"http://ex.org/n\"}, \"@id\": \"http://ex.org/a\", \"n\": \"x\"}]");   // scoped context
+        rejects("{\"@id\": \"http://ex.org/a\", \"http://ex.org/p\": \"x\", \"@context\": {\"n\": \"http://ex.org/n\"}}"); // context after content, none provided
         rejects("[{\"@id\": \"http://ex.org/a\", \"name\": \"x\"}]");                                   // term, no context
         rejects("[{\"@id\": \"relative\", \"http://ex.org/p\": \"x\"}]");                                  // relative IRI
         rejects("[{\"@id\": \"http://ex.org/a\", \"http://ex.org/p\": {\"@list\": [1, 2]}}]");              // @list
