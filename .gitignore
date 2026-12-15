@@ -1,0 +1,7 @@
+target/
+data/
+*.iml
+.idea/
+.DS_Store
+*.jar
+.vscode/

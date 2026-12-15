@@ -1,0 +1,349 @@
+{
+  "@context": {
+    "name": "http://cs.ut.ee/ldparser#name",
+    "subOrganizationOf": "http://cs.ut.ee/ldparser#subOrganizationOf",
+    "degreeFrom": "http://cs.ut.ee/ldparser#degreeFrom",
+    "doctoralDegreeFrom": "http://cs.ut.ee/ldparser#doctoralDegreeFrom",
+    "mastersDegreeFrom": "http://cs.ut.ee/ldparser#mastersDegreeFrom",
+    "memberOf": "http://cs.ut.ee/ldparser#memberOf",
+    "teacherOf": "http://cs.ut.ee/ldparser#teacherOf",
+    "undergraduateDegreeFrom": "http://cs.ut.ee/ldparser#undergraduateDegreeFrom",
+    "worksFor": "http://cs.ut.ee/ldparser#worksFor",
+    "publicationAuthor": "http://cs.ut.ee/ldparser#publicationAuthor",
+    "advisor": "http://cs.ut.ee/ldparser#advisor",
+    "takesCourse": "http://cs.ut.ee/ldparser#takesCourse",
+    "teachingAssistantOf": "http://cs.ut.ee/ldparser#teachingAssistantOf",
+    "headOf": "http://cs.ut.ee/ldparser#headOf",
+    "Department": "http://cs.ut.ee/ldparser#Department",
+    "Organization": "http://cs.ut.ee/ldparser#Organization",
+    "ResearchGroup": "http://cs.ut.ee/ldparser#ResearchGroup",
+    "University": "http://cs.ut.ee/ldparser#University",
+    "AssistantProfessor": "http://cs.ut.ee/ldparser#AssistantProfessor",
+    "Employee": "http://cs.ut.ee/ldparser#Employee",
+    "Faculty": "http://cs.ut.ee/ldparser#Faculty",
+    "Person": "http://cs.ut.ee/ldparser#Person",
+    "Professor": "http://cs.ut.ee/ldparser#Professor",
+    "Course": "http://cs.ut.ee/ldparser#Course",
+    "Work": "http://cs.ut.ee/ldparser#Work",
+    "GraduateCourse": "http://cs.ut.ee/ldparser#GraduateCourse",
+    "Publication": "http://cs.ut.ee/ldparser#Publication",
+    "GraduateStudent": "http://cs.ut.ee/ldparser#GraduateStudent",
+    "Student": "http://cs.ut.ee/ldparser#Student",
+    "TeachingAssistant": "http://cs.ut.ee/ldparser#TeachingAssistant",
+    "AssociateProfessor": "http://cs.ut.ee/ldparser#AssociateProfessor",
+    "FullProfessor": "http://cs.ut.ee/ldparser#FullProfessor",
+    "ResearchAssistant": "http://cs.ut.ee/ldparser#ResearchAssistant",
+    "Lecturer": "http://cs.ut.ee/ldparser#Lecturer",
+    "UndergraduateStudent": "http://cs.ut.ee/ldparser#UndergraduateStudent",
+    "emailAddress": "http://cs.ut.ee/ldparser#emailAddress",
+    "telephone": "http://cs.ut.ee/ldparser#telephone",
+    "Chair": "http://cs.ut.ee/ldparser#Chair",
+    "hasAlumnus": "http://cs.ut.ee/ldparser#hasAlumnus"
+  },
+  "@graph": [
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_0.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_1.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_10.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_11.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_12.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_13.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_14.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_2.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_3.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_4.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_5.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_6.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_7.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_8.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "file:///home/jc/ut/code/uba1.7/data2/University0_9.owl",
+      "@type": "http://www.w3.org/2002/07/owl#Ontology",
+      "http://www.w3.org/2002/07/owl#imports": {
+        "@id": "http://cs.ut.ee/ldparser"
+      }
+    },
+    {
+      "@id": "http://www.Department0.University0.edu",
+      "@type": "Department",
+      "name": "Department0",
+      "subOrganizationOf": {
+        "@id": "http://www.University0.edu"
+      }
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor0",
+      "@type": "AssistantProfessor",
+      "doctoralDegreeFrom": {
+        "@id": "http://www.University643.edu"
+      },
+      "emailAddress": "AssistantProfessor0@Department0.University0.edu",
+      "mastersDegreeFrom": {
+        "@id": "http://www.University389.edu"
+      },
+      "name": "AssistantProfessor0",
+      "http://cs.ut.ee/ldparser#researchInterest": "Research13",
+      "teacherOf": [
+        {
+          "@id": "http://www.Department0.University0.edu/Course38"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateCourse39"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateCourse40"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/Course39"
+        }
+      ],
+      "telephone": "xxx-xxx-xxxx",
+      "undergraduateDegreeFrom": {
+        "@id": "http://www.University924.edu"
+      },
+      "worksFor": {
+        "@id": "http://www.Department0.University0.edu"
+      }
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor0/Publication0",
+      "@type": "Publication",
+      "name": "Publication0",
+      "publicationAuthor": [
+        {
+          "@id": "http://www.Department0.University0.edu/AssistantProfessor0"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent44"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent113"
+        }
+      ]
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor0/Publication1",
+      "@type": "Publication",
+      "name": "Publication1",
+      "publicationAuthor": {
+        "@id": "http://www.Department0.University0.edu/AssistantProfessor0"
+      }
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor0/Publication2",
+      "@type": "Publication",
+      "name": "Publication2",
+      "publicationAuthor": [
+        {
+          "@id": "http://www.Department0.University0.edu/AssistantProfessor0"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent126"
+        }
+      ]
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor0/Publication3",
+      "@type": "Publication",
+      "name": "Publication3",
+      "publicationAuthor": [
+        {
+          "@id": "http://www.Department0.University0.edu/AssistantProfessor0"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent6"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent131"
+        }
+      ]
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor0/Publication4",
+      "@type": "Publication",
+      "name": "Publication4",
+      "publicationAuthor": [
+        {
+          "@id": "http://www.Department0.University0.edu/AssistantProfessor0"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent0"
+        }
+      ]
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor0/Publication5",
+      "@type": "Publication",
+      "name": "Publication5",
+      "publicationAuthor": {
+        "@id": "http://www.Department0.University0.edu/AssistantProfessor0"
+      }
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor1",
+      "@type": "AssistantProfessor",
+      "doctoralDegreeFrom": {
+        "@id": "http://www.University246.edu"
+      },
+      "emailAddress": "AssistantProfessor1@Department0.University0.edu",
+      "mastersDegreeFrom": {
+        "@id": "http://www.University895.edu"
+      },
+      "name": "AssistantProfessor1",
+      "http://cs.ut.ee/ldparser#researchInterest": "Research1",
+      "teacherOf": [
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateCourse41"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/Course40"
+        }
+      ],
+      "telephone": "xxx-xxx-xxxx",
+      "undergraduateDegreeFrom": {
+        "@id": "http://www.University644.edu"
+      },
+      "worksFor": {
+        "@id": "http://www.Department0.University0.edu"
+      }
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor1/Publication0",
+      "@type": "Publication",
+      "name": "Publication0",
+      "publicationAuthor": [
+        {
+          "@id": "http://www.Department0.University0.edu/AssistantProfessor1"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent93"
+        }
+      ]
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor1/Publication1",
+      "@type": "Publication",
+      "name": "Publication1",
+      "publicationAuthor": {
+        "@id": "http://www.Department0.University0.edu/AssistantProfessor1"
+      }
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor1/Publication2",
+      "@type": "Publication",
+      "name": "Publication2",
+      "publicationAuthor": [
+        {
+          "@id": "http://www.Department0.University0.edu/AssistantProfessor1"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent51"
+        }
+      ]
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor1/Publication3",
+      "@type": "Publication",
+      "name": "Publication3",
+      "publicationAuthor": [
+        {
+          "@id": "http://www.Department0.University0.edu/AssistantProfessor1"
+        },
+        {
+          "@id": "http://www.Department0.University0.edu/GraduateStudent33"
+        }
+      ]
+    },
+    {
+      "@id": "http://www.Department0.University0.edu/AssistantProfessor1/Publication4",
+      "@type": "Publication",
+      "name": "Publication4",
+      "publicationAuthor": {
+        "@id": "http://www.Department0.University0.edu/AssistantProfessor1"
+      }
+    }
+  ]
+}
