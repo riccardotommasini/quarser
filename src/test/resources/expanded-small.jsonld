@@ -1,0 +1,35 @@
+{
+  "@graph": [
+    {
+      "@id": "http://ex.org/a",
+      "@type": ["http://ex.org/T1", "http://ex.org/T2"],
+      "http://ex.org/name": [
+        {"@value": "Alice"},
+        {"@value": "Alicia", "@language": "es"},
+        {"@value": "colour", "@language": "en-GB"}
+      ],
+      "http://ex.org/age": [{"@value": 30}],
+      "http://ex.org/h": [1.75, 1.0E3, 0.1, -2.5e-7, 1.0, 12345678901234567890, 1e21, 1.0E22, 999999999999999999999, 1000000000000000000000, -0.0, 100000000000000000000.0],
+      "http://ex.org/flag": true,
+      "http://ex.org/born": [{"@value": "2020-01-01", "@type": "http://www.w3.org/2001/XMLSchema#date"}],
+      "http://ex.org/native-typed": [{"@value": 7, "@type": "http://ex.org/myint"}],
+      "http://ex.org/knows": [{"@id": "http://ex.org/b"}, {"@id": "_:b1"}]
+    },
+    {
+      "http://ex.org/p": [{"@value": "id comes last"}],
+      "@type": "http://ex.org/Late",
+      "@id": "_:b1"
+    },
+    {
+      "@id": "http://ex.org/c",
+      "http://ex.org/child": [
+        {"http://ex.org/x": [{"@value": "1"}], "@id": "http://ex.org/d"},
+        {"http://ex.org/x": [{"@value": "anon child"}]}
+      ],
+      "http://ex.org/single": {"http://ex.org/y": 2, "@id": "http://ex.org/e"},
+      "http://ex.org/ignored": null
+    },
+    {"http://ex.org/z": [{"@value": "node without @id"}]},
+    {"@id": "http://ex.org/dup", "http://ex.org/name": [{"@value": "same"}, {"@value": "same"}]}
+  ]
+}

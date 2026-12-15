@@ -6,9 +6,9 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## Next steps
 
-- [ ] Write a token reader that emits (s, p, o) from the flattened fixture and matches Jena's triple multiset. Done when a test shows equality on the fixture.
-- [ ] Implement one binder (`?s <p> ?o`) during parsing without building a graph, checked against the oracle on all eight shape queries.
-- [ ] Add a JMH benchmark of that binder versus the baseline on a LUBM file. Done when a table of times with a recorded manifest exists. This is the stop-or-continue gate.
+- [ ] Implement one binder (`?s <p> ?o`) on top of `JsonLdTripleReader`, matching during parsing without building a graph, checked against the oracle on all eight shape queries (docs/SUBSET.md for what the reader supports).
+- [ ] Add a JMH benchmark with **three** contenders on a LUBM file: Jena JSON-LD reader plus query; the streaming reader plus an in-memory graph plus query; the pushdown binder. Done when a table of times with a recorded manifest exists. This is the stop-or-continue gate.
+- [ ] `@context` support (compacted documents), needed for the real-data routes; decide whether it is in scope for the pushdown claim.
 - [ ] LUBM: generate larger scales (10, 25, 50...) and measure the memory limits of the in-memory converter and materialiser. Then WatDiv.
 - [ ] Add a nested (framed) JSON-LD serialisation; flat and expanded are identical for LUBM.
 - [ ] Real JSON-LD, both routes (Common Crawl extraction and a natively published collection); write the query generator (profile, templates, selectivity strata, oracle validation, frozen manifest).
@@ -22,6 +22,15 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - Blank-node-aware result comparison not designed.
 
 ## History
+
+### 2026-12-15 · Streaming triple reader
+
+- Added `org.quarser.parse.JsonLdTripleReader` (Jackson streaming, `TripleSink` callback), `UnsupportedJsonLdException`, and docs/SUBSET.md. Supported subset: absolute IRIs, no `@context`, nested nodes, `@id` in any key order (buffered only when it comes late), native and typed literals. Everything else throws.
+- `JsonLdTripleReaderTest` (5 tests, 0 failures, 0 skipped): streamed graph isomorphic to Jena's JSON-LD reader on a hand-written fixture and on LUBM scale 1, raw (100,573 triples) and materialised (137,961). Rejection of unsupported constructs is tested.
+- Bugs found by the oracle: (1) I assumed `1.0` and `1e3` are doubles; Jena/JSON-LD make an integral number below 1e21 an `xsd:integer`; fixed. (2) `@language` on a numeric `@value` was accepted; now rejected.
+- Informal timing, **not a benchmark** (one JVM, six warm runs, 22 MB materialised LUBM scale 1, no JMH): streaming reader to a no-op sink about 18 ms; streaming reader into a Jena graph about 60 ms; Jena's JSON-LD reader into a graph about 400 ms. Caveat: Jena's reader performs full JSON-LD processing (context, expansion) that this subset skips, so it is not like for like.
+- **Consequence for the research design:** most of the apparent gap to Jena comes from a leaner reader, not from pushing the query down. The gain from skipping graph construction is the roughly 60 versus 18 ms step. A fair claim about pushdown must compare against the streaming reader plus a graph, not only against Jena, hence the three contenders in the next steps.
+- Not done: binder, benchmark, `@context`.
 
 ### 2026-12-15 · LUBM inference materialised
 
