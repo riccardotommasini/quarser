@@ -7,7 +7,7 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 ## Next steps
 
 - [ ] Agentic regime, remaining after ASK/LIMIT (see [docs/MOTIVATION.md](docs/MOTIVATION.md)): cold-start single-shot benchmark on 1 KB-1 MB documents with 1-3 queries; query-count axis N = 1..14 for the break-even. Success: a measured latency and memory table in that regime, with early-exit bytes avoided.
-- [ ] Join while parsing (symmetric hash join), so solutions appear as triples arrive and rows that cannot join can be pruned early. Measure whether it beats the post-parse join.
+- [ ] Joins, narrowed by the 2026-12-15 profile: (1) subject-local star evaluation at node close, valid only for documents with unique subjects (flattened), to cut retained rows and allocation; (2) an incremental join only for bounded queries (exact early exit). A general symmetric hash join is not planned: it saves no memory and no asymptotic time. Success: a measured gain over the batch join on Q9 and the 14-query pass, with identical results.
 - [ ] Turn the informal three-way timing into a real benchmark: JMH, LUBM scales above 1, memory measured, recorded manifest, the workload axis (N = 1, 5, 14 queries) and the break-even N against load-once. This is the stop-or-continue gate; the first informal signal is positive.
 - [ ] Compact LUBM (and WatDiv) with a context so the controlled case has a compact form; check the reader against it.
 - [ ] LUBM: generate larger scales (10, 25, 50...) and measure the memory limits of the in-memory converter and materialiser. Then WatDiv.
@@ -115,3 +115,13 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - First signal, LUBM(1) materialised, `LIMIT 1`, retention NONE (a single test run, not a benchmark): Q14 parsed 747 of 137,961 triples (0.54%), Q9 10,447 (7.6%), Q6 17 (0.01%). Document order helps here (LUBM lists one entity's triples together); this is a best case and the cold-start benchmark must measure time, not triples.
 - Limits: OFFSET, DISTINCT and ORDER BY refused; early exit needs every query in the pass bounded; G is partial after an early stop. A no-witness `ASK` reads the whole document.
 - Next: join during parsing (user's order), then the cold-start benchmark.
+
+### 2026-12-15 · Where the time goes (profile before joins)
+
+- Method: one JVM, LUBM scale 10 materialised (277 MB, about 1.4M triples), retention NONE, best of 7 runs, phases timed separately (reader with a no-op sink; plus matching; plus join and projection). Scratch harness, not committed. Allocation from the thread allocation counter. One machine; not a JMH result.
+- Reader alone: 239-249 ms and 530 MB allocated, whatever the query. Q1: total 279 ms (match 29, join 10). Q14: 295 (match 33, join 13). Q9: 426 (match 107, join 70; join alone 39). Q1-Q14 in one pass (44 patterns): 875 (reader 244, match 371, join 260).
+- So the reader is about 85% of a selective query and 28% of the 14-query pass. A join can only help the rest.
+- Matched rows retained: Q1 24,023 (4 solutions), Q9 461,307 (2,540 solutions), Q14 75,547, 14-query pass 2,358,702 (186,577 solutions). Nearly all retained rows never join.
+- Estimate of subject-local star pruning (rows that survive a semi-join among patterns sharing a subject variable, computed after the parse, not implemented): Q1 24,023 to 8; Q9 461,307 to 219,842 (48% kept); Q14 unchanged; 14-query pass 2,358,702 to 1,270,793 (54% kept). Upper bound on the saving, before the cost of tracking a node's state.
+- Reading: a streaming join cannot prune across subjects, so a general symmetric hash join keeps the same state plus indexes. Node-local star evaluation is the one join idea with measured potential (memory and allocation, mainly Q1, Q9, multi-query). It needs unique subjects (flattened JSON-LD) to be correct. The reader floor suggests reader speed is a separate lever.
+- Limits: the pruning figures are an offline computation; the time gain is unmeasured until it is built.
