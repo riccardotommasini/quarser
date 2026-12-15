@@ -13,7 +13,7 @@ import java.util.*;
 /**
  * Builds a {@link JsonLdContext} from the JSON of a {@code @context} value (an object, or an array
  * of objects applied in order). Anything outside the supported subset throws
- * {@link UnsupportedJsonLdException}: remote contexts, scoped contexts, {@code @container},
+ * {@link UnsupportedJsonLdException}: remote contexts (unless a {@link ContextRegistry} provides them), scoped contexts, {@code @container},
  * {@code @reverse}, {@code @base}, {@code @import}, {@code @propagate}, per-term {@code @language}.
  */
 public final class ContextParser {
@@ -40,8 +40,45 @@ public final class ContextParser {
         }
     }
 
-    /** The parser is positioned on the first token of the context value; consumes the whole value. */
-    public static JsonLdContext parse(JsonParser p) throws IOException { return build(read(p)); }
+    /** The parser is positioned on the first token of the context value; consumes the whole value. Remote contexts are refused. */
+    public static JsonLdContext parse(JsonParser p) throws IOException { return parse(p, ContextRegistry.EMPTY); }
+
+    /** As {@link #parse(JsonParser)}, but a URL (alone or inside an array) is looked up in {@code registry}. */
+    public static JsonLdContext parse(JsonParser p, ContextRegistry registry) throws IOException {
+        Object v = read(p);
+        if (v instanceof String url && registry.contains(url)) return registry.single(url, () -> build(v, registry));
+        return build(v, registry);
+    }
+
+    /** Parse a context given as JSON text; URLs in it are looked up in {@code registry}. */
+    public static JsonLdContext fromJson(String json, ContextRegistry registry) throws IOException {
+        try (JsonParser p = new JsonFactory().createParser(json)) {
+            p.nextToken();
+            return parse(p, registry);
+        }
+    }
+
+    /** The context object in a file (bare, or the only member {@code @context}), unresolved, for the registry. */
+    static Map<String, Object> loadRaw(Path file) throws IOException {
+        try (InputStream in = Files.newInputStream(file); JsonParser p = new JsonFactory().createParser(in)) {
+            p.nextToken();
+            return asContextObject(read(p));
+        }
+    }
+
+    static Map<String, Object> rawFromJson(String json) throws IOException {
+        try (JsonParser p = new JsonFactory().createParser(json)) {
+            p.nextToken();
+            return asContextObject(read(p));
+        }
+    }
+
+    private static Map<String, Object> asContextObject(Object top) {
+        if (top instanceof Map<?, ?> m && m.size() == 1 && m.containsKey("@context")) top = m.get("@context");
+        if (!(top instanceof Map<?, ?> m)) throw new UnsupportedJsonLdException("a registered context must be one context object");
+        @SuppressWarnings("unchecked") Map<String, Object> out = (Map<String, Object>) m;
+        return out;
+    }
 
     // ---- JSON to plain Java values (contexts are small) ----
 
@@ -67,12 +104,19 @@ public final class ContextParser {
 
     // ---- build ----
 
-    private static JsonLdContext build(Object ctx) {
+    private static JsonLdContext build(Object ctx) { return build(ctx, ContextRegistry.EMPTY); }
+
+    private static JsonLdContext build(Object ctx, ContextRegistry registry) {
         Map<String, Object> merged = new LinkedHashMap<>();
         List<?> layers = ctx instanceof List<?> l ? l : Collections.singletonList(ctx);
         for (Object layer : layers) {
             if (layer == null) { merged.clear(); continue; }                       // null context resets
-            if (layer instanceof String) throw new UnsupportedJsonLdException("remote @context '" + layer + "'");
+            if (layer instanceof String url) {
+                Map<String, Object> def = registry.lookup(url);
+                if (def == null) throw new UnsupportedJsonLdException("remote @context '" + url + "'" + (registry.isEmpty() ? "" : " (not in the registry)"));
+                merged.putAll(def);
+                continue;
+            }
             if (!(layer instanceof Map<?, ?> m)) throw new UnsupportedJsonLdException("@context must be an object or array of objects");
             for (Map.Entry<?, ?> e : m.entrySet()) merged.put((String) e.getKey(), e.getValue());
         }
@@ -117,11 +161,19 @@ public final class ContextParser {
             String iri = null, type = null; boolean prefix = false;
             if (def == null) {
                 d = TermDefinition.DROPPED;
+            } else if (def instanceof String s && s.startsWith("@")) {
+                d = alias(name, s);
             } else if (def instanceof String s) {
                 iri = expandIri(s, true);
                 prefix = endsWithGenDelim(iri);                // simple terms act as prefixes only if they end in a gen-delim
             } else if (def instanceof Map<?, ?> m) {
                 Object id = m.get("@id");
+                if (id instanceof String ids && ids.startsWith("@")) {
+                    if (m.size() > 1 && !(m.size() == 2 && m.containsKey("@protected"))) throw new UnsupportedJsonLdException("keyword alias '" + name + "' with further entries");
+                    d = alias(name, ids);
+                    inProgress.remove(name); done.put(name, d);
+                    return d;
+                }
                 for (Object key : m.keySet()) {
                     if (!Set.of("@id", "@type", "@prefix", "@protected").contains(key))
                         throw new UnsupportedJsonLdException("term definition key " + key + " in '" + name + "'");
@@ -147,6 +199,13 @@ public final class ContextParser {
             inProgress.remove(name);
             done.put(name, d);
             return d;
+        }
+
+        /** A term that stands for a keyword. Only the keywords the reader handles by name can be aliased. */
+        private static TermDefinition alias(String name, String keyword) {
+            if (!Set.of("@id", "@type", "@graph", "@value", "@language").contains(keyword))
+                throw new UnsupportedJsonLdException("term '" + name + "' is an alias of the keyword " + keyword);
+            return TermDefinition.alias(keyword);
         }
 
         /** Expand within the context being built: term-less (IRI) expansion with prefixes; vocab only if vocabRelative. */

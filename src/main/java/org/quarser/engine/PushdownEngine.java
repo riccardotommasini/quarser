@@ -15,6 +15,7 @@ import org.quarser.bind.StarMatcher;
 import org.quarser.bind.TripleMatcher;
 import org.quarser.bind.Relation;
 import org.quarser.bind.TripleRouter;
+import org.quarser.jsonld.ContextRegistry;
 import org.quarser.jsonld.JsonLdContext;
 import org.quarser.parse.JsonLdTripleReader;
 import org.quarser.parse.StopParsing;
@@ -48,13 +49,19 @@ public final class PushdownEngine implements Engine {
     private final JsonLdContext context;
     private final Retention retention;
     private final Subjects subjects;
+    private final ContextRegistry registry;
 
     public PushdownEngine() { this(JsonLdContext.NONE, Retention.NONE); }
 
     public PushdownEngine(JsonLdContext context, Retention retention) { this(context, retention, Subjects.ANY); }
 
     public PushdownEngine(JsonLdContext context, Retention retention, Subjects subjects) {
-        this.context = context; this.retention = retention; this.subjects = subjects;
+        this(context, retention, subjects, ContextRegistry.EMPTY);
+    }
+
+    /** With a registry, documents may name their context by URL ({@code "@context": "https://schema.org"}). */
+    public PushdownEngine(JsonLdContext context, Retention retention, Subjects subjects, ContextRegistry registry) {
+        this.context = context; this.retention = retention; this.subjects = subjects; this.registry = registry;
     }
 
     @Override public String id() { return "pushdown-" + retention.name().toLowerCase() + (subjects == Subjects.ANY ? "" : "-star"); }
@@ -125,7 +132,7 @@ public final class PushdownEngine implements Engine {
                 }
             };
             try {
-                JsonLdTripleReader.read(jsonLdStream, context, sink);
+                JsonLdTripleReader.read(jsonLdStream, context, registry, sink);
             } catch (StopParsing e) {
                 stopped[0] = true;
             }

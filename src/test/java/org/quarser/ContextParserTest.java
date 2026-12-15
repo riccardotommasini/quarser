@@ -78,7 +78,7 @@ class ContextParserTest {
                 "{\"a\": {\"@id\": \"http://a/\", \"@language\": \"en\"}}",         // per-term language
                 "{\"a\": {\"@id\": \"http://a/\", \"@type\": \"@json\"}}",
                 "{\"a\": \"b\", \"b\": \"a\"}",                                    // cycle
-                "{\"alias\": \"@id\"}",                                           // keyword aliases
+                "{\"alias\": \"@list\"}",                                         // alias of a keyword the reader does not handle
         }) assertThrows(UnsupportedJsonLdException.class, () -> ctx(bad), bad);
     }
 }

@@ -21,8 +21,20 @@ public final class JsonLdContext {
     private final String vocab;
     private final String language;
 
+    private final Map<String, String> aliases;           // term -> keyword, for terms such as "id": "@id"
+
     JsonLdContext(Map<String, TermDefinition> terms, String vocab, String language) {
         this.terms = terms; this.vocab = vocab; this.language = language;
+        Map<String, String> a = new java.util.HashMap<>();
+        terms.forEach((k, t) -> { if (t.isAlias()) a.put(k, t.iri()); });
+        this.aliases = a.isEmpty() ? Map.of() : a;
+    }
+
+    /** The keyword this key stands for ({@code "type"} for {@code @type}), or the key itself. */
+    public String keyword(String key) {
+        if (aliases.isEmpty()) return key;
+        String k = aliases.get(key);
+        return k == null ? key : k;
     }
 
     /** Default language for plain strings, or null. */
@@ -34,6 +46,7 @@ public final class JsonLdContext {
      */
     public TermDefinition property(String key) {
         TermDefinition t = terms.get(key);
+        if (t != null && t.isAlias()) throw new UnsupportedJsonLdException("'" + key + "' is an alias of the keyword " + t.iri() + ", not a property");
         if (t != null) return t.dropped() ? null : t;
         String iri = expand(key, true);
         return iri == null ? null : new TermDefinition(iri, node(iri), null, false);

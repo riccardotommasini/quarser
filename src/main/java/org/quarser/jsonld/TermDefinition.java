@@ -15,4 +15,9 @@ public record TermDefinition(String iri, Node predicate, String type, boolean pr
     static final TermDefinition DROPPED = new TermDefinition(null, null, null, false);
 
     boolean dropped() { return iri == null; }
+
+    /** A term that stands for a JSON-LD keyword ({@code "id": "@id"}): {@code iri} is the keyword and there is no predicate. */
+    static TermDefinition alias(String keyword) { return new TermDefinition(keyword, null, null, false); }
+
+    boolean isAlias() { return iri != null && iri.startsWith("@"); }
 }

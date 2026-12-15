@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonToken;
 import org.apache.jena.graph.Node;
 import org.apache.jena.graph.NodeFactory;
 import org.quarser.jsonld.ContextParser;
+import org.quarser.jsonld.ContextRegistry;
 import org.quarser.jsonld.JsonLdContext;
 import org.quarser.jsonld.Literals;
 import org.quarser.jsonld.TermDefinition;
@@ -43,12 +44,13 @@ public final class JsonLdTripleReader {
     private final TripleSink sink;
     private final boolean contextProvided;
     private JsonLdContext ctx;
+    private final ContextRegistry registry;
     private boolean seenContent;
     private long emitted;
     private final Map<String, TermDefinition> keyCache = new HashMap<>();
 
-    private JsonLdTripleReader(JsonParser p, JsonLdContext ctx, TripleSink sink) {
-        this.p = p; this.ctx = ctx; this.sink = sink;
+    private JsonLdTripleReader(JsonParser p, JsonLdContext ctx, ContextRegistry registry, TripleSink sink) {
+        this.p = p; this.ctx = ctx; this.registry = registry; this.sink = sink;
         this.contextProvided = ctx != JsonLdContext.NONE;
     }
 
@@ -59,8 +61,13 @@ public final class JsonLdTripleReader {
 
     /** Parse with a provided context. Returns the number of triples emitted. */
     public static long read(InputStream in, JsonLdContext context, TripleSink sink) throws IOException {
+        return read(in, context, ContextRegistry.EMPTY, sink);
+    }
+
+    /** As above; a {@code @context} given as a URL is looked up in {@code registry} instead of being refused. */
+    public static long read(InputStream in, JsonLdContext context, ContextRegistry registry, TripleSink sink) throws IOException {
         try (JsonParser parser = FACTORY.createParser(in)) {
-            return new JsonLdTripleReader(parser, context, sink).document();
+            return new JsonLdTripleReader(parser, context, registry, sink).document();
         }
     }
 
@@ -116,7 +123,7 @@ public final class JsonLdTripleReader {
         List<String> types = null;
 
         while (p.nextToken() == JsonToken.FIELD_NAME) {
-            String key = p.currentName();
+            String key = ctx.keyword(p.currentName());          // "id" -> "@id" when the context says so
             JsonToken vt = p.nextToken();
             if (!key.equals("@context")) seenContent = true;
             switch (key) {
@@ -192,7 +199,7 @@ public final class JsonLdTripleReader {
     /** Current token is the first token of an {@code @context} value; consumes it. */
     private void context(boolean top) throws IOException {
         if (!top) throw unsupported("scoped @context inside a node");
-        JsonLdContext inline = ContextParser.parse(p);
+        JsonLdContext inline = ContextParser.parse(p, registry);
         if (contextProvided) {
             if (!inline.equals(ctx)) throw unsupported("inline @context differs from the provided context");
         } else {

@@ -21,14 +21,14 @@ The context must be known before the keys it explains. Three cases:
 | **No** context provided, `@context` comes **after** other content (e.g. at the end) | Throws: the keys before it cannot be resolved in one pass. |
 | Document without `@context`, none provided | Only absolute IRIs resolve; any term or relative IRI throws. |
 
-Supported context content: simple term definitions (`"name": "http://..."` or via a prefix), object definitions with `@id` and `@type` (`@id`, `@vocab`, or a datatype IRI) and `@prefix`; compact IRIs (`ex:name`); `@vocab`; default `@language`; terms mapped to `null` (the property and its values are dropped); an array of contexts, applied in order (a `null` entry resets). A simple term acts as a prefix only if its IRI ends in `:` `/` `?` `#` `[` `]` or `@`, as in JSON-LD 1.1. Terms may be defined through a prefix declared later in the same context.
+Supported context content: simple term definitions (`"name": "http://..."` or via a prefix), object definitions with `@id` and `@type` (`@id`, `@vocab`, or a datatype IRI) and `@prefix`; compact IRIs (`ex:name`); `@vocab`; default `@language`; terms mapped to `null` (the property and its values are dropped); keyword aliases for `@id`, `@type`, `@graph`, `@value` and `@language` (`"id": "@id"`, as in the schema.org context); a context named by URL, if a `ContextRegistry` provides it (nothing is ever fetched); an array of contexts, applied in order (a `null` entry resets). A simple term acts as a prefix only if its IRI ends in `:` `/` `?` `#` `[` `]` or `@`, as in JSON-LD 1.1. Terms may be defined through a prefix declared later in the same context.
 
 Type coercion: a term typed `@id` or `@vocab` turns plain *string* values into IRIs; a term typed with a datatype turns every plain scalar into a typed literal; the default language applies to plain strings of untyped terms only, never to explicit value objects.
 
 ## Not supported (throws)
 
 - Document: `@list`, `@set`, `@reverse`, `@nest`, `@included`, `@direction`, `@json`; named graphs (`@graph` beside `@id` or other members, or inside an embedded node); nested arrays; `@language` together with `@type`, or on a non-string value; scoped `@context` inside a node; content after the top-level value.
-- Context: remote contexts (a URL string), `@base`, `@import`, `@propagate`, `@direction`, `@type` entries, `@container`, `@reverse`, nested `@context`, per-term `@language`, `@type` of `@none` or `@json`, keyword aliases (`"id": "@id"`), cyclic definitions, relative IRIs with no `@vocab`.
+- Context: remote contexts not in the registry, `@base`, `@import`, `@propagate`, `@direction`, `@type` entries, `@container`, `@reverse`, nested `@context`, per-term `@language`, `@type` of `@none` or `@json`, aliases of other keywords (`@list`, `@set`, `@reverse`, ...), cyclic definitions, relative IRIs with no `@vocab`.
 
 ## Semantics to remember
 
