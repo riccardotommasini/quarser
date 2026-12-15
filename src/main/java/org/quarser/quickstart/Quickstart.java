@@ -8,6 +8,7 @@ import org.quarser.Result;
 import org.quarser.baseline.JenaBaseline;
 import org.quarser.engine.PushdownEngine;
 import org.quarser.engine.Retention;
+import org.quarser.engine.Subjects;
 import org.quarser.engine.UnsupportedQueryException;
 import org.quarser.jsonld.ContextParser;
 import org.quarser.jsonld.JsonLdContext;
@@ -81,7 +82,35 @@ public final class Quickstart {
         out.println("Jena (load the whole graph, then query) gives the same result: " + jena.equals(o.result()));
 
         out.println();
-        out.println("== 6. What it refuses (it never guesses)");
+        out.println("== 6. Stop early: ASK and LIMIT");
+        out.println("When every query is bounded (ASK, or SELECT with LIMIT) and has its answer, parsing stops; the rest of the document is never read.");
+        PushdownEngine.Output ask = new PushdownEngine().evaluate(resource("people.jsonld"), query("ASK { ?p a ex:Person }"));
+        show(out, "ASK a person", ask.result());
+        out.println("   stopped early: " + ask.stoppedEarly() + ", triples seen: " + ask.triplesSeen() + " of " + o.triplesSeen());
+        PushdownEngine.Output lim = new PushdownEngine().evaluate(resource("people.jsonld"),
+                query("SELECT ?n { ?p a ex:Person . ?p ex:name ?n } LIMIT 1"));
+        show(out, "One person's name (LIMIT 1)", lim.result());
+        out.println("   stopped early: " + lim.stoppedEarly() + ", triples seen: " + lim.triplesSeen() + " of " + o.triplesSeen());
+        out.println("An unbounded query (section 1) always reads the whole document: stopped early = " + o.stoppedEarly() + ".");
+
+        out.println();
+        out.println("== 7. Telling the engine each subject is described once");
+        out.println("A flattened document describes every subject in one place, so a star (patterns sharing a subject) can be joined");
+        out.println("as soon as that node ends, without keeping the matches. Subjects.UNIQUE_CHECKED does that and verifies the promise.");
+        Query star = query("SELECT ?n ?age { ?p ex:name ?n . ?p ex:age ?age }");
+        PushdownEngine.Output st = new PushdownEngine(JsonLdContext.NONE, Retention.NONE, Subjects.UNIQUE_CHECKED).evaluate(resource("people.jsonld"), star);
+        out.println("Same result as the default engine: " + st.result().equals(multi.results().get(2)));
+        String twice = "[{\"@id\": \"http://example.org/a\", \"http://example.org/name\": \"A\"},"
+                + " {\"@id\": \"http://example.org/a\", \"http://example.org/age\": 1}]";
+        out.println("Subject described twice, default engine: " + new PushdownEngine().evaluate(stream(twice), star).result().size() + " row(s)");
+        try {
+            new PushdownEngine(JsonLdContext.NONE, Retention.NONE, Subjects.UNIQUE_CHECKED).evaluate(stream(twice), star);
+        } catch (IllegalStateException e) { out.println("Subject described twice, UNIQUE_CHECKED: refused (" + e.getMessage().replaceAll(" \\(at .*", "") + ")"); }
+        int trusted = new PushdownEngine(JsonLdContext.NONE, Retention.NONE, Subjects.UNIQUE).evaluate(stream(twice), star).result().size();
+        out.println("Subject described twice, plain UNIQUE (no check, cheapest): " + trusted + " row(s), a silently wrong answer.");
+
+        out.println();
+        out.println("== 8. What it refuses (it never guesses)");
         try {
             new PushdownEngine().run(file(resource("people.jsonld")), query("SELECT * { ?p ex:name ?n OPTIONAL { ?p ex:age ?a } }"));
         } catch (UnsupportedQueryException e) { out.println("Query:    " + e.getMessage()); }
@@ -100,6 +129,8 @@ public final class Quickstart {
         if (in == null) throw new IllegalStateException("missing resource quickstart/" + name);
         return in;
     }
+
+    private static InputStream stream(String json) { return new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)); }
 
     private static String text(String name) throws IOException {
         try (InputStream in = resource(name)) { return new String(in.readAllBytes(), StandardCharsets.UTF_8); }

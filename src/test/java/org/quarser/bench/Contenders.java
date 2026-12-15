@@ -31,14 +31,48 @@ import java.util.List;
 public final class Contenders {
     private Contenders() {}
 
-    public static final List<String> NAMES = List.of("jena", "streamGraph", "pushNone", "pushStar", "pushMatched", "pushAll");
+    public static final List<String> NAMES = List.of("jena", "streamGraph", "rdf4j", "ntGraph", "ntFilter", "pushNone", "pushStar", "pushMatched", "pushAll");
 
-    /** Workload names: a single LUBM query, or ALL14 for all fourteen in one pass over the data. */
+    /**
+     * Workload names: a single LUBM query ("Q9") or all fourteen in one pass over the data ("ALL14"), with an
+     * optional bound: "-ASK" turns every query into an ASK, "-L5" adds LIMIT 5. Example: "Q9-L1", "ALL14-ASK".
+     */
     public static List<Query> workload(String name) {
+        String base = name, bound = "";
+        int dash = name.indexOf('-');
+        if (dash >= 0) { base = name.substring(0, dash); bound = name.substring(dash + 1); }
         List<Query> qs = new ArrayList<>();
-        if (name.equals("ALL14")) for (int i = 1; i <= 14; i++) qs.add(lubm(i));
-        else qs.add(lubm(Integer.parseInt(name.substring(1))));
+        if (base.equals("ALL14")) for (int i = 1; i <= 14; i++) qs.add(lubm(i));
+        else qs.add(lubm(Integer.parseInt(base.substring(1))));
+        for (int i = 0; i < qs.size(); i++) {
+            Query q = qs.get(i);
+            if (bound.equals("ASK")) q.setQueryAskType();
+            else if (bound.startsWith("L")) q.setLimit(Long.parseLong(bound.substring(1)));
+            else if (!bound.isEmpty()) throw new IllegalArgumentException(name);
+        }
         return qs;
+    }
+
+    /** The same queries without LIMIT, to check a limited answer against the full one. */
+    public static List<Query> unlimited(List<Query> qs) {
+        List<Query> out = new ArrayList<>();
+        for (Query q : qs) { Query c = q.cloneQuery(); c.setLimit(Query.NOLIMIT); out.add(c); }
+        return out;
+    }
+
+    /**
+     * Throws unless {@code got} is a valid answer to {@code q}. A query without LIMIT must return exactly
+     * {@code full}'s rows. With LIMIT k there is no single right answer (no ORDER BY): the row count must be
+     * min(k, full size) and every row must occur in the full answer (as a multiset).
+     */
+    public static void checkAnswer(Query q, Result full, Result got, String what) {
+        if (!q.hasLimit()) {
+            if (!full.rows().equals(got.rows())) throw new IllegalStateException(what + ": rows differ");
+            return;
+        }
+        if (got.size() != Math.min(q.getLimit(), full.size())) throw new IllegalStateException(what + ": LIMIT row count " + got.size());
+        List<String> pool = new ArrayList<>(full.rows());
+        for (String r : got.rows()) if (!pool.remove(r)) throw new IllegalStateException(what + ": row not in the full answer: " + r);
     }
 
     static Query lubm(int n) {
@@ -54,6 +88,9 @@ public final class Contenders {
         return switch (contender) {
             case "jena" -> jena(file, qs);
             case "streamGraph" -> streamGraph(file, qs);
+            case "rdf4j" -> Rdf4jContender.run(file, qs);
+            case "ntGraph" -> StreamRdfContender.graph(file, qs);
+            case "ntFilter" -> StreamRdfContender.filter(file, qs);
             case "pushNone" -> push(file, qs, Retention.NONE);
             case "pushStar" -> new PushdownEngine(JsonLdContext.NONE, Retention.NONE, Subjects.UNIQUE).evaluateAll(file, qs).results();
             case "pushMatched" -> push(file, qs, Retention.MATCHED);

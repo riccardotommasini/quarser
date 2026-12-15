@@ -14,7 +14,7 @@ What exists: a stock-Jena **baseline** (load, then query) that serves as the cor
 scripts/quickstart.sh        # JDK 21; compiles and runs org.quarser.quickstart.Quickstart
 ```
 
-The tour (source: `src/main/java/org/quarser/quickstart/Quickstart.java`, data in `src/main/resources/quickstart/`) evaluates queries on a small people graph while it is parsed, and shows the retention modes, several queries in one pass, a compact document with a provided context, a check against Jena, and what the engine refuses. Its output, from a real run:
+The tour (source: `src/main/java/org/quarser/quickstart/Quickstart.java`, data in `src/main/resources/quickstart/`) evaluates queries on a small people graph while it is parsed, and shows the retention modes, several queries in one pass, a compact document with a provided context, a check against Jena, early exit for ASK and LIMIT, the unique-subjects assumption for faster stars, and what the engine refuses. Its output, from a real run:
 
 ```text
 == 1. Evaluate a query while parsing
@@ -53,7 +53,25 @@ Same query, same result as the expanded document: true
 == 5. Checking against Jena
 Jena (load the whole graph, then query) gives the same result: true
 
-== 6. What it refuses (it never guesses)
+== 6. Stop early: ASK and LIMIT
+When every query is bounded (ASK, or SELECT with LIMIT) and has its answer, parsing stops; the rest of the document is never read.
+ASK a person  [ASK]  1 row(s)
+   true
+   stopped early: true, triples seen: 4 of 13
+One person's name (LIMIT 1)  [n]  1 row(s)
+   "Alice"
+   stopped early: true, triples seen: 4 of 13
+An unbounded query (section 1) always reads the whole document: stopped early = false.
+
+== 7. Telling the engine each subject is described once
+A flattened document describes every subject in one place, so a star (patterns sharing a subject) can be joined
+as soon as that node ends, without keeping the matches. Subjects.UNIQUE_CHECKED does that and verifies the promise.
+Same result as the default engine: true
+Subject described twice, default engine: 1 row(s)
+Subject described twice, UNIQUE_CHECKED: refused (subject http://example.org/a is described in more than one place; unique subjects were assumed)
+Subject described twice, plain UNIQUE (no check, cheapest): 0 row(s), a silently wrong answer.
+
+== 8. What it refuses (it never guesses)
 Query:    not supported: anything but a basic graph pattern (found leftjoin)
 Document: keyword @list is not supported
 ```

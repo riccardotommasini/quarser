@@ -18,6 +18,8 @@ All answer the same queries from the same JSON-LD file, parse time included, and
 | `jena` | Jena's JSON-LD reader builds a graph, Jena executes the queries. What a user gets by default. |
 | `streamGraph` | Our streaming reader builds a graph, Jena executes the queries. Isolates the effect of pushdown from the effect of a leaner reader (it skips Jena's full JSON-LD processing). |
 | `rdf4j` | RDF4J 5.3.3: Rio's JSON-LD parser into an in-memory store (no inference), RDF4J's SPARQL engine. A second stock engine, so a result is not specific to Jena. Rows are converted to Jena nodes and rendered by `Result`, so they compare equal. Test-scope dependency only (6.x needs Java 25). |
+| `ntGraph` | The same triples, in the same order, as N-Triples (`dataset_docorder.nt`, written by `scripts/bench/ordered-nt.sh`; 5% larger than the JSON-LD), parsed by Jena RIOT (checking off) into a graph, then Jena executes the queries. Separates the format and Jena's N-Triples parser from pushdown. |
+| `ntFilter` | As `ntGraph`, but a `StreamRDF` keeps only triples that match some pattern of some query (patterns indexed by predicate), then Jena executes the queries on that graph. The stock streaming prefilter. Both `nt*` contenders stop early for bounded queries (ASK, LIMIT) by re-running Jena on the graph so far at checkpoints that grow by 1.25x. Workloads take a suffix: `Q9-L1`, `Q9-ASK`, `ALL14-L5`. |
 | `pushNone` | Quarser, retention `NONE`: matches during parsing, keeps only the bindings. |
 | `pushStar` | As `pushNone`, plus `Subjects.UNIQUE`: patterns sharing a subject variable are joined when the node ends. Valid on flattened data only (each subject once). |
 | `pushMatched` | Quarser, retention `MATCHED`: also keeps the triples that matched some pattern. |
@@ -58,7 +60,7 @@ python3 plots/make_plots.py --jmh 'bench-results/jmh-*.json' --minheap 'bench-re
 
 Not built; tool versions and JSON-LD support unchecked. In priority order.
 
-1. N-Triples through Jena RIOT `StreamRDF` with a filter and early stop: separates format from pushdown, and is the fair opponent for ASK/LIMIT.
+1. Split the stock contenders' cost (parse, graph insertion, repeated checks) to see why they are about 5x slower than `pushNone` for the same triples.
 2. A hand-coded matcher for Q1, Q9, Q14: the lower bound a generic pushdown engine should approach.
 3. Python `rdflib` and a generic JSON route, in the cold-start regime (1 KB-1 MB, 1-3 queries). This is what an agent would use.
 4. A fast native store such as Oxigraph (check JSON-LD support).
