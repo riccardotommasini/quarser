@@ -13,7 +13,8 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - [ ] Turn the informal three-way timing into a real benchmark: JMH, LUBM scales above 1, memory measured, recorded manifest, the workload axis (N = 1, 5, 14 queries) and the break-even N against load-once. This is the stop-or-continue gate; the first informal signal is positive.
 - [ ] Compact LUBM (and WatDiv) with a context so the controlled case has a compact form; check the reader against it.
 - [ ] LUBM: generate larger scales (10, 25, 50...) and measure the memory limits of the in-memory converter and materialiser. Then WatDiv.
-- [ ] Add a nested (framed) JSON-LD serialisation; flat and expanded are identical for LUBM.
+- [ ] Add a nested (framed) JSON-LD serialisation; flat and expanded are identical for LUBM. This is the first step of the query-friendly profile idea ([docs/PROFILE-IDEA.md](docs/PROFILE-IDEA.md)). Success: LUBM emitted with `@id` first, one description per subject, and Jena-isomorphic.
+- [ ] Profile idea, later: draft the numbered shape rules and an ablation of each guarantee (and of header or node skipping) against the best streaming reader on plain JSON-LD. Success: a measured per-guarantee gain, deciding profile versus new syntax.
 - [ ] Real JSON-LD, both routes (Common Crawl extraction and a natively published collection); write the query generator (profile, templates, selectivity strata, oracle validation, frozen manifest).
 - [ ] Decide blank-node comparison (currently every blank node renders as `_:b`, which can hide errors).
 
@@ -26,11 +27,18 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## History
 
+### 2026-12-15 · Idea noted: query-friendly JSON-LD profile
+
+- Maintainer idea: a framing-based JSON-LD profile, possibly becoming a specification, that makes pushdown reads faster. Written up in [docs/PROFILE-IDEA.md](docs/PROFILE-IDEA.md): candidate guarantees, skip structure, spec shape, open questions.
+- Nothing implemented or measured. Grounded only in reading `JsonLdTripleReader` (pending buffer, deferred rdf:type, key cache) and the existing timings in this file. The recalled W3C streaming note is unverified.
+- Next: nested serialiser, then the ablation (see Next steps).
+
 ### 2026-12-15 · RDF4J contender and baseline plan
 
 - Added `rdf4j` to `Contenders.NAMES` and `PushdownBenchmark` (`Rdf4jContender`: Rio JSON-LD into a MemoryStore, RDF4J SPARQL). RDF4J is a test-scope dependency, version 5.3.3: 6.1.0 compiled to class version 69 (Java 25) and failed on JDK 21.
 - `Rdf4jContenderTest`: RDF4J rows equal Jena's for LUBM(1) Q1-Q14 (ran, not skipped). `./mvnw -B verify`: 226 tests, 0 failures, 0 skipped.
-- Not run: any RDF4J timing or heap measurement. Not changed: `scripts/bench/min-heap.sh`. The queued `overnight.sh` run (waiting for 23:00) will include `rdf4j` through `NAMES`, so it will take longer.
+- Short JMH (`bench-results/jmh-20261215-175545.json`; LUBM(1) materialised, 1 fork, 2 warm-up + 3 measured iterations of 2 s, so wide error bars): ms/op for Q1 / Q9 / Q14 / ALL14. jena 390 / 406 / 408 / 455; rdf4j 238 / 250 / 241 / 272; streamGraph 72 / 80 / 72 / 100; pushNone 24 / 32 / 25 / 69. The setup agreement check passed. Not run: scales above 1, RDF4J heap probe.
+- Not changed: `scripts/bench/min-heap.sh`. The queued `overnight.sh` run (waiting for 23:00) will include `rdf4j` through `NAMES`, so it will take longer.
 - Recorded the baseline review for VLDB/ISWC in docs/BENCHMARKS.md. The list is from my judgement; tool versions and JSON-LD support were not checked.
 ### 2026-12-15 · Quickstart
 
@@ -147,3 +155,9 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - Read the Web Data Commons Oct 2024 "how to get the data" page and the `rdmpage/wild-json-ld` repo (commit b218946). WDC embedded JSON-LD is N-Quads only (751 GB, 7,462 files), so Route 1 still means extracting from Common Crawl. Details in `docs/BENCHMARK-SETS.md`.
 - Executed (scratch harness, not committed): our reader on the 26 `.json` files of wild-json-ld with no context supplied: 4 accepted, 22 refused (12 remote `@context`, 6 undefined terms, 2 scoped contexts, 1 `@base`, 1 `@container`). Parsed output not compared with Jena yet. No licence found for the repo: local use only.
 - Finding: real documents depend on remote contexts, mainly schema.org. Next: obtain the schema.org context (provided locally, not fetched at parse time), check which of its term definitions exceed the supported subset, and re-run this coverage table with it supplied. Success: coverage count with the context supplied, and Jena-equal results on every accepted file.
+
+### 2026-12-15 · schema.org context fits the supported subset
+
+- Fetched `https://schema.org/docs/jsonldcontext.jsonld` (210,636 bytes, local copy in `data/ctx/`, provenance in `data/ctx/SOURCE.md`). Analysis: 3,103 entries: `@vocab`, 5 prefixes and 3,027 term definitions that use only `@id`, plus 76 prefix strings. No `@container`, no `@type` coercion in this served version.
+- Executed: `ContextParser.load` parses it in 207 ms (cold, scratch harness) and resolves `name`, `author`, `datePublished`, `url`, `sameAs` and `Person` as expected. So the blocker for the 12 wild-json-ld files with a remote schema.org context is not the context content but that a remote `@context` URL is refused outright. Needed: a registry mapping context URLs (`http://schema.org`, `https://schema.org/`, ...) to local files.
+- Not checked: whether this served version equals what `Jena` resolves for the same URLs (matters for Jena-equal results); the licence of the context file. A change to `ContextParser` is pending and is held back until after the overnight benchmark.
