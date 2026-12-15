@@ -8,7 +8,11 @@ import org.apache.jena.query.Query;
 import org.quarser.Engine;
 import org.quarser.Result;
 import org.quarser.bind.BindingJoin;
+import org.quarser.bind.CompiledPattern;
 import org.quarser.bind.PatternMatcher;
+import org.quarser.bind.RelationSource;
+import org.quarser.bind.StarMatcher;
+import org.quarser.bind.TripleMatcher;
 import org.quarser.bind.Relation;
 import org.quarser.bind.TripleRouter;
 import org.quarser.jsonld.JsonLdContext;
@@ -22,7 +26,9 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Evaluates SELECT/BGP queries while the JSON-LD document is parsed. Parsing a document J for a
@@ -41,14 +47,17 @@ public final class PushdownEngine implements Engine {
 
     private final JsonLdContext context;
     private final Retention retention;
+    private final Subjects subjects;
 
     public PushdownEngine() { this(JsonLdContext.NONE, Retention.NONE); }
 
-    public PushdownEngine(JsonLdContext context, Retention retention) {
-        this.context = context; this.retention = retention;
+    public PushdownEngine(JsonLdContext context, Retention retention) { this(context, retention, Subjects.ANY); }
+
+    public PushdownEngine(JsonLdContext context, Retention retention, Subjects subjects) {
+        this.context = context; this.retention = retention; this.subjects = subjects;
     }
 
-    @Override public String id() { return "pushdown-" + retention.name().toLowerCase(); }
+    @Override public String id() { return "pushdown-" + retention.name().toLowerCase() + (subjects == Subjects.ANY ? "" : "-star"); }
 
     @Override
     public Result run(Path jsonLdFile, Query query) throws IOException { return evaluate(jsonLdFile, query).result(); }
@@ -74,19 +83,19 @@ public final class PushdownEngine implements Engine {
      */
     public MultiOutput evaluateAll(InputStream jsonLdStream, List<Query> queries) throws IOException {
         List<QueryRun> runs = new ArrayList<>();
-        List<PatternMatcher> all = new ArrayList<>();
+        List<TripleMatcher> all = new ArrayList<>();
+        List<StarMatcher> stars = new ArrayList<>();
         for (Query q : queries) {
-            QueryRun r = new QueryRun(QueryCompiler.compile(q));
+            QueryRun r = new QueryRun(QueryCompiler.compile(q), subjects);
             runs.add(r);
             all.addAll(r.matchers);
+            stars.addAll(r.stars);
         }
 
         Graph graph = GraphMemFactory.createDefaultGraph();
         TripleSink matchedSink = retention == Retention.MATCHED ? (s, p, o) -> graph.add(Triple.create(s, p, o)) : null;
-        TripleRouter router = new TripleRouter(all, matchedSink);
-        TripleSink inner = retention == Retention.ALL
-                ? (s, p, o) -> { graph.add(Triple.create(s, p, o)); router.triple(s, p, o); }
-                : router;
+        TripleRouter router = new TripleRouter(all, stars, matchedSink);
+        boolean keepAll = retention == Retention.ALL;
 
         boolean allBounded = runs.stream().allMatch(r -> r.c.bounded());
         for (QueryRun r : runs) if (r.c.limit() == 0) r.finishEmpty();
@@ -96,13 +105,23 @@ public final class PushdownEngine implements Engine {
         if (!allBounded || open > 0) {
             long[] lastVersion = {router.version()};
             int[] openLeft = {open};
-            TripleSink sink = (s, p, o) -> {
-                seen[0]++;
-                inner.triple(s, p, o);
+            Runnable afterEvent = () -> {
                 if (allBounded && router.version() != lastVersion[0]) {
                     lastVersion[0] = router.version();
                     for (QueryRun r : runs) if (!r.done && r.check()) openLeft[0]--;
                     if (openLeft[0] == 0) throw StopParsing.INSTANCE;
+                }
+            };
+            TripleSink sink = new TripleSink() {
+                @Override public void triple(Node s, Node p, Node o) {
+                    seen[0]++;
+                    if (keepAll) graph.add(Triple.create(s, p, o));
+                    router.triple(s, p, o);
+                    afterEvent.run();
+                }
+                @Override public void endNode(Node subject) {
+                    router.endNode(subject);
+                    afterEvent.run();
                 }
             };
             try {
@@ -120,15 +139,32 @@ public final class PushdownEngine implements Engine {
     /** The state of one query during a pass: its matchers, and its answer once that is complete. */
     private static final class QueryRun {
         final QueryCompiler.Compiled c;
-        final List<PatternMatcher> matchers;
+        final List<TripleMatcher> matchers = new ArrayList<>();   // everything the router must feed
+        final List<StarMatcher> stars = new ArrayList<>();
+        final List<RelationSource> sources = new ArrayList<>();   // what the join reads
         boolean done;
         Result result;
         private long nextCheck;
 
-        QueryRun(QueryCompiler.Compiled c) {
+        QueryRun(QueryCompiler.Compiled c, Subjects mode) {
             this.c = c;
-            this.matchers = c.patterns().stream().map(PatternMatcher::new).toList();
-            this.nextCheck = matchers.size();
+            Map<Integer, List<CompiledPattern>> bySubject = new LinkedHashMap<>();
+            if (mode != Subjects.ANY)
+                for (CompiledPattern p : c.patterns()) if (p.sVar() >= 0) bySubject.computeIfAbsent(p.sVar(), k -> new ArrayList<>()).add(p);
+            for (CompiledPattern p : c.patterns()) {
+                List<CompiledPattern> group = mode == Subjects.ANY || p.sVar() < 0 ? null : bySubject.get(p.sVar());
+                if (group == null || group.size() < 2) {
+                    PatternMatcher m = new PatternMatcher(p);
+                    matchers.add(m);
+                    sources.add(m);
+                } else if (group.get(0) == p) {                // first pattern of the group creates the star
+                    StarMatcher st = new StarMatcher(group, mode == Subjects.UNIQUE_CHECKED);
+                    stars.add(st);
+                    matchers.addAll(st.slots());
+                    sources.add(st);
+                }
+            }
+            this.nextCheck = sources.size();
         }
 
         void finishEmpty() { done = true; result = build(new Relation(new int[0], List.of())); }
@@ -140,7 +176,7 @@ public final class PushdownEngine implements Engine {
          */
         boolean check() {
             long total = 0;
-            for (PatternMatcher m : matchers) { if (m.size() == 0) return false; total += m.size(); }
+            for (RelationSource m : sources) { if (m.size() == 0) return false; total += m.size(); }
             if (total < nextCheck) return false;
             Relation j = BindingJoin.join(relations(), c.limit());
             if (j.size() >= c.limit()) { done = true; result = build(j); return true; }
@@ -150,7 +186,7 @@ public final class PushdownEngine implements Engine {
 
         Result finish() { return build(BindingJoin.join(relations(), c.limit())); }
 
-        private List<Relation> relations() { return matchers.stream().map(PatternMatcher::relation).toList(); }
+        private List<Relation> relations() { return sources.stream().map(RelationSource::relation).toList(); }
 
         private Result build(Relation joined) {
             if (c.ask()) return Result.of(c.resultVars(), List.of(Boolean.toString(joined.size() > 0)));

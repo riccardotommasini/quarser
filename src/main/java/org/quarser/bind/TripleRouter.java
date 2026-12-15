@@ -14,21 +14,27 @@ import java.util.Map;
  * of queries, so one pass over the document serves them all.
  */
 public final class TripleRouter implements TripleSink {
-    private final Map<Node, PatternMatcher[]> byPredicate = new HashMap<>();
-    private final PatternMatcher[] anyPredicate;
+    private final Map<Node, TripleMatcher[]> byPredicate = new HashMap<>();
+    private final TripleMatcher[] anyPredicate;
     private final TripleSink matchedSink;
     private long version;                                // grows whenever some pattern gained a new binding
 
+    private final StarMatcher[] stars;
+
     /** @param matchedSink receives each triple that matched at least one pattern; may be null */
-    public TripleRouter(List<PatternMatcher> matchers, TripleSink matchedSink) {
-        Map<Node, List<PatternMatcher>> idx = new HashMap<>();
-        List<PatternMatcher> any = new ArrayList<>();
-        for (PatternMatcher m : matchers) {
+    public TripleRouter(List<? extends TripleMatcher> matchers, TripleSink matchedSink) { this(matchers, List.of(), matchedSink); }
+
+    /** As above; {@code stars} are told when a node is complete (their slots must be among {@code matchers}). */
+    public TripleRouter(List<? extends TripleMatcher> matchers, List<StarMatcher> stars, TripleSink matchedSink) {
+        this.stars = stars.toArray(new StarMatcher[0]);
+        Map<Node, List<TripleMatcher>> idx = new HashMap<>();
+        List<TripleMatcher> any = new ArrayList<>();
+        for (TripleMatcher m : matchers) {
             if (m.constantPredicate() == null) any.add(m);
             else idx.computeIfAbsent(m.constantPredicate(), k -> new ArrayList<>()).add(m);
         }
-        idx.forEach((k, v) -> byPredicate.put(k, v.toArray(new PatternMatcher[0])));
-        this.anyPredicate = any.toArray(new PatternMatcher[0]);
+        idx.forEach((k, v) -> byPredicate.put(k, v.toArray(new TripleMatcher[0])));
+        this.anyPredicate = any.toArray(new TripleMatcher[0]);
         this.matchedSink = matchedSink;
     }
 
@@ -38,9 +44,14 @@ public final class TripleRouter implements TripleSink {
     @Override
     public void triple(Node s, Node p, Node o) {
         boolean matched = false;
-        PatternMatcher[] ms = byPredicate.get(p);
-        if (ms != null) for (PatternMatcher m : ms) { int n = m.size(); matched |= m.offer(s, p, o); if (m.size() != n) version++; }
-        for (PatternMatcher m : anyPredicate) { int n = m.size(); matched |= m.offer(s, p, o); if (m.size() != n) version++; }
+        TripleMatcher[] ms = byPredicate.get(p);
+        if (ms != null) for (TripleMatcher m : ms) { int n = m.size(); matched |= m.offer(s, p, o); if (m.size() != n) version++; }
+        for (TripleMatcher m : anyPredicate) { int n = m.size(); matched |= m.offer(s, p, o); if (m.size() != n) version++; }
         if (matched && matchedSink != null) matchedSink.triple(s, p, o);
+    }
+
+    @Override
+    public void endNode(Node subject) {
+        for (StarMatcher st : stars) if (st.close(subject)) version++;
     }
 }

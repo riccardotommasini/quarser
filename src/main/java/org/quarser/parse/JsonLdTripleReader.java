@@ -185,6 +185,7 @@ public final class JsonLdTripleReader {
             String iri = ctx.expandVocab(t);
             if (iri != null) emit(scan.subject, RDF_TYPE, JsonLdContext.node(iri));
         }
+        if (scan.hadProps || types != null) sink.endNode(scan.subject);   // a bare {"@id": ...} reference describes nothing
         return scan.subject;
     }
 

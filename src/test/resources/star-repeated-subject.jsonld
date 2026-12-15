@@ -1,0 +1,5 @@
+[
+  {"@id": "http://ex.org/a", "http://ex.org/name": "Alice"},
+  {"@id": "http://ex.org/b", "http://ex.org/name": "Bob", "http://ex.org/age": 31},
+  {"@id": "http://ex.org/a", "http://ex.org/age": 30}
+]

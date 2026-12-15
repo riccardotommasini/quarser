@@ -41,3 +41,9 @@ A query is *bounded* if it is an `ASK` (needs 1 solution) or has a `LIMIT k` (ne
 `Output.stoppedEarly` and `triplesSeen` report what happened. After an early stop, G is only what had been parsed (`NONE`: empty; `MATCHED`/`ALL`: a prefix of the document's graph), so it no longer re-answers the query in general.
 
 `LIMIT` without `ORDER BY` has no unique answer; tests check count = min(k, total) and that every row belongs to the full result. Jena's `ASK` is the oracle for `ASK`.
+
+## Star evaluation at node close (`Subjects.UNIQUE`)
+
+Patterns that share a subject variable form a *star* (`bind/StarMatcher`). The reader reports `TripleSink.endNode(subject)` when a node object ends (not for a bare `{"@id": ...}` reference). A star keeps a small scratch per open subject; at node end it joins its patterns over that scratch, appends the solutions to one relation and discards the rest. Other patterns keep their `PatternMatcher`. The global join then runs over the star relations. Embedded nodes end before their parent, so scratches are keyed by subject.
+
+Valid only if each subject is described in one place (flattened JSON-LD, and LUBM as generated). `Subjects.UNIQUE_CHECKED` throws `IllegalStateException` if a subject returns after its node ended, at the cost of holding the closed subjects. `Subjects.ANY` (default) is the batch join and needs no assumption. With `MATCHED` retention G is unchanged (every triple matching some pattern is kept). `ASK`/`LIMIT` early exit works with stars; a star counts only once its node has ended.

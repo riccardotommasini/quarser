@@ -1,0 +1,16 @@
+[
+  {"@id": "http://ex.org/a", "@type": "http://ex.org/Person", "http://ex.org/name": "Alice", "http://ex.org/age": 30,
+   "http://ex.org/knows": [{"@id": "http://ex.org/b"}, {"@id": "http://ex.org/c"}, {"@id": "http://ex.org/a"}],
+   "http://ex.org/likes": [{"@id": "http://ex.org/b"}, {"@id": "http://ex.org/d"}],
+   "http://ex.org/self": {"@id": "http://ex.org/a"}},
+  {"@id": "http://ex.org/b", "@type": "http://ex.org/Person", "http://ex.org/name": ["Bob", "Robert"], "http://ex.org/age": [31, 32],
+   "http://ex.org/knows": {"@id": "http://ex.org/a"}, "http://ex.org/likes": {"@id": "http://ex.org/a"}},
+  {"@id": "http://ex.org/c", "@type": ["http://ex.org/Person", "http://ex.org/Student"], "http://ex.org/name": "Carol",
+   "http://ex.org/knows": {"@id": "http://ex.org/b"}},
+  {"@id": "http://ex.org/d", "http://ex.org/age": 40},
+  {"@id": "http://ex.org/e", "http://ex.org/name": "Eve", "http://ex.org/knows": {"@id": "http://ex.org/b"}, "http://ex.org/age": 25,
+   "http://ex.org/self": {"@id": "http://ex.org/e"}},
+  {"http://ex.org/name": "embedded owner", "http://ex.org/age": 7,
+   "http://ex.org/knows": {"@type": "http://ex.org/Person", "http://ex.org/name": "nested anon", "http://ex.org/age": 8}},
+  {"@id": "_:x", "http://ex.org/name": "anon", "http://ex.org/age": 9, "http://ex.org/knows": {"@id": "http://ex.org/a"}}
+]

@@ -13,6 +13,7 @@ import org.quarser.Result;
 import org.quarser.baseline.JenaBaseline;
 import org.quarser.engine.PushdownEngine;
 import org.quarser.engine.Retention;
+import org.quarser.engine.Subjects;
 import org.quarser.jsonld.JsonLdContext;
 import org.quarser.parse.JsonLdTripleReader;
 
@@ -30,7 +31,7 @@ import java.util.List;
 public final class Contenders {
     private Contenders() {}
 
-    public static final List<String> NAMES = List.of("jena", "streamGraph", "pushNone", "pushMatched", "pushAll");
+    public static final List<String> NAMES = List.of("jena", "streamGraph", "pushNone", "pushStar", "pushMatched", "pushAll");
 
     /** Workload names: a single LUBM query, or ALL14 for all fourteen in one pass over the data. */
     public static List<Query> workload(String name) {
@@ -54,6 +55,7 @@ public final class Contenders {
             case "jena" -> jena(file, qs);
             case "streamGraph" -> streamGraph(file, qs);
             case "pushNone" -> push(file, qs, Retention.NONE);
+            case "pushStar" -> new PushdownEngine(JsonLdContext.NONE, Retention.NONE, Subjects.UNIQUE).evaluateAll(file, qs).results();
             case "pushMatched" -> push(file, qs, Retention.MATCHED);
             case "pushAll" -> push(file, qs, Retention.ALL);
             default -> throw new IllegalArgumentException(contender);

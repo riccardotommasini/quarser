@@ -14,7 +14,7 @@ import java.util.Set;
  * pattern's constants determines the triple, so a row set is exactly the match set over the set graph.
  * Work for a non-matching triple: a few equality tests, no allocation.
  */
-public final class PatternMatcher {
+public final class PatternMatcher implements TripleMatcher, RelationSource {
     private final Node cs, cp, co;                       // constants, or null for a variable position
     private final int idxS, idxP, idxO;                  // row index of each variable position, or -1
     private final boolean eqSP, eqSO, eqPO;              // the same variable at two positions
@@ -43,29 +43,37 @@ public final class PatternMatcher {
         return n;
     }
 
-    /** Returns true if the triple matches this pattern (even if its binding was already present). */
-    public boolean offer(Node s, Node p, Node o) {
-        if (cs != null && !cs.equals(s)) return false;
-        if (cp != null && !cp.equals(p)) return false;
-        if (co != null && !co.equals(o)) return false;
-        if (eqSP && !s.equals(p)) return false;
-        if (eqSO && !s.equals(o)) return false;
-        if (eqPO && !p.equals(o)) return false;
+    /** The binding this pattern gives for the triple, or null if the triple does not match. Keeps nothing. */
+    public Node[] match(Node s, Node p, Node o) {
+        if (cs != null && !cs.equals(s)) return null;
+        if (cp != null && !cp.equals(p)) return null;
+        if (co != null && !co.equals(o)) return null;
+        if (eqSP && !s.equals(p)) return null;
+        if (eqSO && !s.equals(o)) return null;
+        if (eqPO && !p.equals(o)) return null;
         Node[] row = new Node[rowVars.length];
         if (idxS >= 0) row[idxS] = s;
         if (idxP >= 0) row[idxP] = p;
         if (idxO >= 0) row[idxO] = o;
+        return row;
+    }
+
+    /** Returns true if the triple matches this pattern (even if its binding was already present). */
+    @Override
+    public boolean offer(Node s, Node p, Node o) {
+        Node[] row = match(s, p, o);
+        if (row == null) return false;
         if (seen.add(new Row(row))) rows.add(row);
         return true;
     }
 
     /** The constant predicate, or null if the predicate is a variable (used for routing). */
-    public Node constantPredicate() { return cp; }
+    @Override public Node constantPredicate() { return cp; }
 
     /** Number of distinct bindings kept so far. */
-    public int size() { return rows.size(); }
+    @Override public int size() { return rows.size(); }
 
-    public Relation relation() { return new Relation(rowVars, rows); }
+    @Override public Relation relation() { return new Relation(rowVars, rows); }
 
     private record Row(Node[] values) {
         @Override public boolean equals(Object o) { return o instanceof Row r && Arrays.equals(values, r.values); }

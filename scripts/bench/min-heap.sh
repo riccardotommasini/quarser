@@ -10,7 +10,7 @@ mkdir -p bench-results
 CSV="bench-results/minheap-s${SCALE}-${WORKLOAD}.csv"
 echo "scale,workload,contender,xmx_mb,ms" > "$CSV"
 printf "%-12s %s\n" contender "smallest -Xmx that succeeds (time of that run)"
-for c in jena streamGraph pushNone pushMatched pushAll; do
+for c in jena streamGraph pushNone pushStar pushMatched pushAll; do
   found="none up to 48g"
   for h in 64m 128m 256m 512m 1g 2g 3g 4g 6g 8g 12g 16g 24g 32g 48g; do
     # a run that thrashes near its limit is cut off after 15 minutes and counts as a failure

@@ -52,6 +52,7 @@ public class PushdownBenchmark {
     @Benchmark public long jena() throws IOException { return rows(Contenders.run("jena", file, queries)); }
     @Benchmark public long streamGraph() throws IOException { return rows(Contenders.run("streamGraph", file, queries)); }
     @Benchmark public long pushNone() throws IOException { return rows(Contenders.run("pushNone", file, queries)); }
+    @Benchmark public long pushStar() throws IOException { return rows(Contenders.run("pushStar", file, queries)); }
     @Benchmark public long pushMatched() throws IOException { return rows(Contenders.run("pushMatched", file, queries)); }
     @Benchmark public long pushAll() throws IOException { return rows(Contenders.run("pushAll", file, queries)); }
 }

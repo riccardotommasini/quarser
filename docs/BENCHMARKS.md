@@ -18,6 +18,7 @@ All answer the same queries from the same JSON-LD file, parse time included, and
 | `jena` | Jena's JSON-LD reader builds a graph, Jena executes the queries. What a user gets by default. |
 | `streamGraph` | Our streaming reader builds a graph, Jena executes the queries. Isolates the effect of pushdown from the effect of a leaner reader (it skips Jena's full JSON-LD processing). |
 | `pushNone` | Quarser, retention `NONE`: matches during parsing, keeps only the bindings. |
+| `pushStar` | As `pushNone`, plus `Subjects.UNIQUE`: patterns sharing a subject variable are joined when the node ends. Valid on flattened data only (each subject once). |
 | `pushMatched` | Quarser, retention `MATCHED`: also keeps the triples that matched some pattern. |
 | `pushAll` | Quarser, retention `ALL`: also keeps the whole graph. |
 
