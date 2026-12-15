@@ -1,0 +1,27 @@
+% Check that the figures fit the PVLDB/ACM sigconf template. Build: see plots/README.md
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printfolios=true}
+\graphicspath{{out/}}
+\begin{document}
+\title{Figure preview}
+\author{}
+\maketitle
+
+\section{Single-column figures}
+Body text at the template's size, so the figure fonts can be compared against it. The figures use the same
+Libertine face, 8\,pt axis text and the column width of 3.33\,in.
+
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{speedup.pdf}
+  \caption{Speed-up of Quarser (none) over stream+graph, by workload and scale.}
+\end{figure}
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{retention.pdf}
+  \caption{Cost of keeping the parsed graph $G$.}
+\end{figure}
+
+\begin{figure*}[t]
+  \includegraphics[width=\textwidth]{latency.pdf}
+  \caption{End-to-end time to answer each workload from the JSON-LD file, by LUBM scale. Error bars: 99.9\% CI.}
+\end{figure*}
+\end{document}

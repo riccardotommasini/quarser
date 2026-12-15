@@ -1,0 +1,53 @@
+# Benchmarks
+
+What is measured, how, and how to reproduce it. Results and their interpretation are in PROGRESS.md and in
+the figures (plots/README.md).
+
+## Question
+
+Does evaluating a query while parsing (Quarser) beat answering the same query the usual way, and does it
+need less memory? "The usual way" has two forms, because a faster reader would otherwise be mistaken for a
+gain from pushdown.
+
+## Contenders
+
+All answer the same queries from the same JSON-LD file, parse time included, and return a `Result`.
+
+| name | what it does |
+|---|---|
+| `jena` | Jena's JSON-LD reader builds a graph, Jena executes the queries. What a user gets by default. |
+| `streamGraph` | Our streaming reader builds a graph, Jena executes the queries. Isolates the effect of pushdown from the effect of a leaner reader (it skips Jena's full JSON-LD processing). |
+| `pushNone` | Quarser, retention `NONE`: matches during parsing, keeps only the bindings. |
+| `pushMatched` | Quarser, retention `MATCHED`: also keeps the triples that matched some pattern. |
+| `pushAll` | Quarser, retention `ALL`: also keeps the whole graph. |
+
+## Workloads and data
+
+- Queries: LUBM Q1 (selective), Q9 (3-way join), Q14 (one bulk pattern), and `ALL14`: Q1–Q14 evaluated in one pass over the document.
+- Data: LUBM generated with UBA 1.7 (seed 0), RDFS/OWL entailments **materialised** (`Materialise`), flattened JSON-LD without a context. Scales 1, 10, 25, 50 universities (100 k, 1.3 M, 3.3 M, 6.7 M base triples; 138 k, 1.7 M, 4.5 M, 9.1 M after materialisation). Every result must say it ran on the materialised data.
+
+## Method
+
+- JMH 1.37, average time per operation, one fork per benchmark and parameter combination. Scales 1, 10, 25: 3 warm-up and 5 measurement iterations of at least 1 s; scale 50: 1 warm-up and 3 measurements (each Jena operation is tens of seconds).
+- Before timing anything, setup checks that every contender returns exactly the same results as the reference (Jena; at scale 50, if Jena's reader does not fit, `QUARSER_REFERENCE=streamGraph`: our reader with Jena's query engine). A fast wrong answer cannot be measured.
+- Fork heap 24 GB (54 GB at scale 50) so that no contender is limited by it in the timing runs; memory is measured separately.
+- Error bars are JMH's 99.9% confidence interval.
+- Memory: `scripts/bench/min-heap.sh` runs each contender once per `-Xmx` in 64 MB … 48 GB (ascending) in a fresh JVM and reports the smallest that succeeds. A run is cut off after 15 minutes, which counts as a failure. This is a coarse measure (one run, powers of two), not a peak-heap profile.
+
+## Reproduce
+
+```bash
+scripts/lubm/generate.sh 25 && scripts/lubm/convert.sh 25 && scripts/lubm/materialise.sh 25   # per scale; QUARSER_XMX=48g for 50
+scripts/bench/run.sh 1,10,25 Q1,Q9,Q14,ALL14        # -> bench-results/jmh-*.json
+scripts/bench/min-heap.sh 25 ALL14                  # -> bench-results/minheap-s25-ALL14.csv
+python3 plots/make_plots.py --jmh 'bench-results/jmh-*.json' --minheap 'bench-results/minheap-*.csv'
+```
+
+## Threats to validity
+
+- One dataset family (LUBM), synthetic, with a regular structure and no blank nodes; real JSON-LD (docs/DATASETS.md) is not yet measured.
+- Materialised data: larger than the raw data, and every engine answers without reasoning.
+- Jena's reader does full JSON-LD processing (contexts, expansion) that Quarser's does not; `streamGraph` is the fair comparison for pushdown.
+- The joins happen after parsing. Joining during parsing is not implemented.
+- Single machine (see the manifest in PROGRESS.md), one JVM, warm file cache, results rendered to strings by every contender.
+- The queries are fixed and few; the break-even number of queries against a load-once baseline has not been measured beyond 1 and 14.
