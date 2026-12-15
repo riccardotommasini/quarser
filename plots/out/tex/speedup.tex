@@ -1,0 +1,35 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc,patterns}
+\pgfplotsset{compat=1.18}
+\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiSky}{HTML}{56B4E9}\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVermillion}{HTML}{D55E00}\definecolor{oiPurple}{HTML}{CC79A7}
+\pgfplotsset{vldb/.style={
+  font=\footnotesize, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  title style={font=\footnotesize, yshift=-3pt},
+  legend cell align=left,
+  legend style={font=\scriptsize, draw=none, fill=none, inner sep=1pt,
+                /tikz/every even column/.append style={column sep=5pt}, /tikz/every odd column/.append style={column sep=0pt}},
+  axis line style={line width=0.4pt}, tick style={line width=0.4pt}, major tick length=2pt, minor tick num=0,
+  grid=major, grid style={line width=0.2pt, draw=black!15}, scaled ticks=false,
+  every axis plot/.append style={line width=0.7pt, mark size=1.5pt},
+  error bars/error bar style={line width=0.4pt}, error bars/error mark options={mark size=1pt, line width=0.4pt}}}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[vldb, width=3.25in, height=2.05in, xmode=log, xtick={1,10,25,50}, xticklabels={1,10,25,50}, ymin=0, extra y ticks=1, extra y tick style={grid=major, grid style={black!60, dashed, line width=0.5pt}}, xlabel={LUBM scale (universities)}, ylabel={Speed-up over stream+graph}, legend columns=2, legend to name=spdleg]
+\addplot[color=oiBlue, mark=square*, mark options={solid}] coordinates {(1,2.81982) (10,2.59306) (25,2.57089) (50,3.18533)};
+\addlegendentry{Q1 (selective)}
+\addplot[color=oiOrange, mark=triangle*, mark options={solid}] coordinates {(1,2.21992) (10,1.88516) (25,2.00448) (50,1.94739)};
+\addlegendentry{Q9 (3-way join)}
+\addplot[color=oiGreen, mark=diamond*, mark options={solid}] coordinates {(1,2.51941) (10,2.56179) (25,2.47584) (50,3.07507)};
+\addlegendentry{Q14 (one bulk pattern)}
+\addplot[color=black, line width=1.1pt, mark=*, mark options={solid}] coordinates {(1,1.27667) (10,1.04847) (25,1.0885) (50,1.28491)};
+\addlegendentry{Q1--Q14 in one pass}
+\end{axis}
+\node[anchor=south] at (current bounding box.north) {\ref{spdleg}};
+\end{tikzpicture}
+\end{document}

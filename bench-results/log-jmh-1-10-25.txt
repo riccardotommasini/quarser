@@ -1,0 +1,1938 @@
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 1, workload = Q1)
+
+# Run progress: 0.00% complete, ETA 00:08:00
+# Fork: 1 of 1
+# Warmup Iteration   1: 437.629 ms/op
+# Warmup Iteration   2: 413.539 ms/op
+# Warmup Iteration   3: 395.212 ms/op
+Iteration   1: 401.212 ms/op
+Iteration   2: 397.836 ms/op
+Iteration   3: 399.109 ms/op
+Iteration   4: 397.345 ms/op
+Iteration   5: 413.297 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  401.759 ±(99.9%) 25.493 ms/op [Average]
+  (min, avg, max) = (397.345, 401.759, 413.297), stdev = 6.620
+  CI (99.9%): [376.267, 427.252] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 1, workload = Q9)
+
+# Run progress: 1.67% complete, ETA 00:11:18
+# Fork: 1 of 1
+# Warmup Iteration   1: 459.176 ms/op
+# Warmup Iteration   2: 444.800 ms/op
+# Warmup Iteration   3: 427.975 ms/op
+Iteration   1: 435.225 ms/op
+Iteration   2: 416.427 ms/op
+Iteration   3: 413.516 ms/op
+Iteration   4: 425.974 ms/op
+Iteration   5: 446.154 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  427.459 ±(99.9%) 51.952 ms/op [Average]
+  (min, avg, max) = (413.516, 427.459, 446.154), stdev = 13.492
+  CI (99.9%): [375.507, 479.411] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 1, workload = Q14)
+
+# Run progress: 3.33% complete, ETA 00:11:29
+# Fork: 1 of 1
+# Warmup Iteration   1: 459.696 ms/op
+# Warmup Iteration   2: 412.547 ms/op
+# Warmup Iteration   3: 405.731 ms/op
+Iteration   1: 416.740 ms/op
+Iteration   2: 402.631 ms/op
+Iteration   3: 404.838 ms/op
+Iteration   4: 400.856 ms/op
+Iteration   5: 403.564 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  405.726 ±(99.9%) 24.359 ms/op [Average]
+  (min, avg, max) = (400.856, 405.726, 416.740), stdev = 6.326
+  CI (99.9%): [381.367, 430.085] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 1, workload = ALL14)
+
+# Run progress: 5.00% complete, ETA 00:11:14
+# Fork: 1 of 1
+# Warmup Iteration   1: 518.344 ms/op
+# Warmup Iteration   2: 488.202 ms/op
+# Warmup Iteration   3: 485.041 ms/op
+Iteration   1: 530.320 ms/op
+Iteration   2: 493.825 ms/op
+Iteration   3: 490.504 ms/op
+Iteration   4: 485.249 ms/op
+Iteration   5: 463.925 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  492.765 ±(99.9%) 92.432 ms/op [Average]
+  (min, avg, max) = (463.925, 492.765, 530.320), stdev = 24.004
+  CI (99.9%): [400.333, 585.196] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 10, workload = Q1)
+
+# Run progress: 6.67% complete, ETA 00:11:19
+# Fork: 1 of 1
+# Warmup Iteration   1: 5985.143 ms/op
+# Warmup Iteration   2: 5643.284 ms/op
+# Warmup Iteration   3: 5973.406 ms/op
+Iteration   1: 5600.528 ms/op
+Iteration   2: 5637.415 ms/op
+Iteration   3: 5685.509 ms/op
+Iteration   4: 5764.005 ms/op
+Iteration   5: 5975.942 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  5732.680 ±(99.9%) 574.129 ms/op [Average]
+  (min, avg, max) = (5600.528, 5732.680, 5975.942), stdev = 149.099
+  CI (99.9%): [5158.551, 6306.808] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 10, workload = Q9)
+
+# Run progress: 8.33% complete, ETA 00:19:05
+# Fork: 1 of 1
+# Warmup Iteration   1: 6212.238 ms/op
+# Warmup Iteration   2: 6422.612 ms/op
+# Warmup Iteration   3: 6049.827 ms/op
+Iteration   1: 6128.017 ms/op
+Iteration   2: 6125.975 ms/op
+Iteration   3: 6919.661 ms/op
+Iteration   4: 6092.936 ms/op
+Iteration   5: 5938.419 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  6241.001 ±(99.9%) 1491.416 ms/op [Average]
+  (min, avg, max) = (5938.419, 6241.001, 6919.661), stdev = 387.316
+  CI (99.9%): [4749.586, 7732.417] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 10, workload = Q14)
+
+# Run progress: 10.00% complete, ETA 00:24:40
+# Fork: 1 of 1
+# Warmup Iteration   1: 6017.428 ms/op
+# Warmup Iteration   2: 5734.786 ms/op
+# Warmup Iteration   3: 6338.996 ms/op
+Iteration   1: 5575.001 ms/op
+Iteration   2: 5689.540 ms/op
+Iteration   3: 5715.058 ms/op
+Iteration   4: 5713.008 ms/op
+Iteration   5: 5786.029 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  5695.727 ±(99.9%) 294.768 ms/op [Average]
+  (min, avg, max) = (5575.001, 5695.727, 5786.029), stdev = 76.550
+  CI (99.9%): [5400.959, 5990.495] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 10, workload = ALL14)
+
+# Run progress: 11.67% complete, ETA 00:27:50
+# Fork: 1 of 1
+# Warmup Iteration   1: 6316.276 ms/op
+# Warmup Iteration   2: 6629.127 ms/op
+# Warmup Iteration   3: 6321.717 ms/op
+Iteration   1: 6416.977 ms/op
+Iteration   2: 6556.191 ms/op
+Iteration   3: 6563.781 ms/op
+Iteration   4: 6415.016 ms/op
+Iteration   5: 6421.866 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  6474.766 ±(99.9%) 299.892 ms/op [Average]
+  (min, avg, max) = (6415.016, 6474.766, 6563.781), stdev = 77.881
+  CI (99.9%): [6174.875, 6774.658] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 25, workload = Q1)
+
+# Run progress: 13.33% complete, ETA 00:30:56
+# Fork: 1 of 1
+# Warmup Iteration   1: 15054.677 ms/op
+# Warmup Iteration   2: 15132.032 ms/op
+# Warmup Iteration   3: 15186.213 ms/op
+Iteration   1: 15627.066 ms/op
+Iteration   2: 15723.659 ms/op
+Iteration   3: 16255.204 ms/op
+Iteration   4: 15794.726 ms/op
+Iteration   5: 15141.938 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  15708.519 ±(99.9%) 1533.231 ms/op [Average]
+  (min, avg, max) = (15141.938, 15708.519, 16255.204), stdev = 398.175
+  CI (99.9%): [14175.288, 17241.750] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 25, workload = Q9)
+
+# Run progress: 15.00% complete, ETA 00:40:50
+# Fork: 1 of 1
+# Warmup Iteration   1: 16122.470 ms/op
+# Warmup Iteration   2: 16105.850 ms/op
+# Warmup Iteration   3: 15886.798 ms/op
+Iteration   1: 16369.308 ms/op
+Iteration   2: 15960.681 ms/op
+Iteration   3: 16385.313 ms/op
+Iteration   4: 16615.225 ms/op
+Iteration   5: 16260.372 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  16318.180 ±(99.9%) 916.308 ms/op [Average]
+  (min, avg, max) = (15960.681, 16318.180, 16615.225), stdev = 237.962
+  CI (99.9%): [15401.872, 17234.487] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 25, workload = Q14)
+
+# Run progress: 16.67% complete, ETA 00:48:57
+# Fork: 1 of 1
+# Warmup Iteration   1: 15241.919 ms/op
+# Warmup Iteration   2: 15124.586 ms/op
+# Warmup Iteration   3: 14872.558 ms/op
+Iteration   1: 15003.382 ms/op
+Iteration   2: 14800.273 ms/op
+Iteration   3: 15571.851 ms/op
+Iteration   4: 14878.176 ms/op
+Iteration   5: 15565.283 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  15163.793 ±(99.9%) 1449.962 ms/op [Average]
+  (min, avg, max) = (14800.273, 15163.793, 15571.851), stdev = 376.550
+  CI (99.9%): [13713.831, 16613.754] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.jena
+# Parameters: (scale = 25, workload = ALL14)
+
+# Run progress: 18.33% complete, ETA 00:54:20
+# Fork: 1 of 1
+# Warmup Iteration   1: 18299.552 ms/op
+# Warmup Iteration   2: 18007.848 ms/op
+# Warmup Iteration   3: 17462.456 ms/op
+Iteration   1: 17666.559 ms/op
+Iteration   2: 17772.909 ms/op
+Iteration   3: 17899.507 ms/op
+Iteration   4: 17647.782 ms/op
+Iteration   5: 17713.262 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.jena":
+  17740.004 ±(99.9%) 390.505 ms/op [Average]
+  (min, avg, max) = (17647.782, 17740.004, 17899.507), stdev = 101.413
+  CI (99.9%): [17349.499, 18130.509] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 1, workload = Q1)
+
+# Run progress: 20.00% complete, ETA 01:00:30
+# Fork: 1 of 1
+# Warmup Iteration   1: 70.003 ms/op
+# Warmup Iteration   2: 67.536 ms/op
+# Warmup Iteration   3: 67.584 ms/op
+Iteration   1: 68.432 ms/op
+Iteration   2: 67.396 ms/op
+Iteration   3: 66.923 ms/op
+Iteration   4: 67.462 ms/op
+Iteration   5: 67.545 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  67.552 ±(99.9%) 2.111 ms/op [Average]
+  (min, avg, max) = (66.923, 67.552, 68.432), stdev = 0.548
+  CI (99.9%): [65.440, 69.663] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 1, workload = Q9)
+
+# Run progress: 21.67% complete, ETA 00:55:17
+# Fork: 1 of 1
+# Warmup Iteration   1: 79.744 ms/op
+# Warmup Iteration   2: 78.318 ms/op
+# Warmup Iteration   3: 77.316 ms/op
+Iteration   1: 78.833 ms/op
+Iteration   2: 77.429 ms/op
+Iteration   3: 78.841 ms/op
+Iteration   4: 77.445 ms/op
+Iteration   5: 77.004 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  77.910 ±(99.9%) 3.327 ms/op [Average]
+  (min, avg, max) = (77.004, 77.910, 78.841), stdev = 0.864
+  CI (99.9%): [74.583, 81.237] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 1, workload = Q14)
+
+# Run progress: 23.33% complete, ETA 00:50:48
+# Fork: 1 of 1
+# Warmup Iteration   1: 72.407 ms/op
+# Warmup Iteration   2: 70.259 ms/op
+# Warmup Iteration   3: 69.078 ms/op
+Iteration   1: 72.811 ms/op
+Iteration   2: 70.172 ms/op
+Iteration   3: 68.983 ms/op
+Iteration   4: 69.206 ms/op
+Iteration   5: 68.774 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  69.989 ±(99.9%) 6.414 ms/op [Average]
+  (min, avg, max) = (68.774, 69.989, 72.811), stdev = 1.666
+  CI (99.9%): [63.575, 76.403] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 1, workload = ALL14)
+
+# Run progress: 25.00% complete, ETA 00:46:53
+# Fork: 1 of 1
+# Warmup Iteration   1: 129.709 ms/op
+# Warmup Iteration   2: 129.366 ms/op
+# Warmup Iteration   3: 122.558 ms/op
+Iteration   1: 121.375 ms/op
+Iteration   2: 129.199 ms/op
+Iteration   3: 121.800 ms/op
+Iteration   4: 123.591 ms/op
+Iteration   5: 120.152 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  123.223 ±(99.9%) 13.711 ms/op [Average]
+  (min, avg, max) = (120.152, 123.223, 129.199), stdev = 3.561
+  CI (99.9%): [109.512, 136.934] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 10, workload = Q1)
+
+# Run progress: 26.67% complete, ETA 00:43:28
+# Fork: 1 of 1
+# Warmup Iteration   1: 941.609 ms/op
+# Warmup Iteration   2: 911.679 ms/op
+# Warmup Iteration   3: 886.431 ms/op
+Iteration   1: 869.407 ms/op
+Iteration   2: 924.929 ms/op
+Iteration   3: 894.743 ms/op
+Iteration   4: 884.743 ms/op
+Iteration   5: 865.218 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  887.808 ±(99.9%) 92.021 ms/op [Average]
+  (min, avg, max) = (865.218, 887.808, 924.929), stdev = 23.897
+  CI (99.9%): [795.787, 979.828] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 10, workload = Q9)
+
+# Run progress: 28.33% complete, ETA 00:41:01
+# Fork: 1 of 1
+# Warmup Iteration   1: 1196.969 ms/op
+# Warmup Iteration   2: 1099.885 ms/op
+# Warmup Iteration   3: 1006.575 ms/op
+Iteration   1: 1027.732 ms/op
+Iteration   2: 1061.659 ms/op
+Iteration   3: 1012.158 ms/op
+Iteration   4: 1167.812 ms/op
+Iteration   5: 1101.887 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  1074.249 ±(99.9%) 241.207 ms/op [Average]
+  (min, avg, max) = (1012.158, 1074.249, 1167.812), stdev = 62.641
+  CI (99.9%): [833.042, 1315.457] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 10, workload = Q14)
+
+# Run progress: 30.00% complete, ETA 00:38:36
+# Fork: 1 of 1
+# Warmup Iteration   1: 950.696 ms/op
+# Warmup Iteration   2: 933.873 ms/op
+# Warmup Iteration   3: 899.225 ms/op
+Iteration   1: 894.559 ms/op
+Iteration   2: 969.025 ms/op
+Iteration   3: 916.828 ms/op
+Iteration   4: 866.775 ms/op
+Iteration   5: 891.700 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  907.777 ±(99.9%) 148.482 ms/op [Average]
+  (min, avg, max) = (866.775, 907.777, 969.025), stdev = 38.560
+  CI (99.9%): [759.296, 1056.259] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 10, workload = ALL14)
+
+# Run progress: 31.67% complete, ETA 00:36:35
+# Fork: 1 of 1
+# Warmup Iteration   1: 1666.598 ms/op
+# Warmup Iteration   2: 1698.667 ms/op
+# Warmup Iteration   3: 1746.017 ms/op
+Iteration   1: 1621.821 ms/op
+Iteration   2: 1762.964 ms/op
+Iteration   3: 1833.554 ms/op
+Iteration   4: 1795.319 ms/op
+Iteration   5: 1704.817 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  1743.695 ±(99.9%) 319.137 ms/op [Average]
+  (min, avg, max) = (1621.821, 1743.695, 1833.554), stdev = 82.879
+  CI (99.9%): [1424.558, 2062.832] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 25, workload = Q1)
+
+# Run progress: 33.33% complete, ETA 00:34:50
+# Fork: 1 of 1
+# Warmup Iteration   1: 2408.649 ms/op
+# Warmup Iteration   2: 2349.126 ms/op
+# Warmup Iteration   3: 2162.416 ms/op
+Iteration   1: 2233.789 ms/op
+Iteration   2: 2361.458 ms/op
+Iteration   3: 2368.264 ms/op
+Iteration   4: 2168.960 ms/op
+Iteration   5: 2429.214 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  2312.337 ±(99.9%) 412.612 ms/op [Average]
+  (min, avg, max) = (2168.960, 2312.337, 2429.214), stdev = 107.154
+  CI (99.9%): [1899.725, 2724.949] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 25, workload = Q9)
+
+# Run progress: 35.00% complete, ETA 00:33:39
+# Fork: 1 of 1
+# Warmup Iteration   1: 2692.108 ms/op
+# Warmup Iteration   2: 2775.661 ms/op
+# Warmup Iteration   3: 2726.187 ms/op
+Iteration   1: 2784.173 ms/op
+Iteration   2: 3012.182 ms/op
+Iteration   3: 2872.262 ms/op
+Iteration   4: 2798.813 ms/op
+Iteration   5: 2757.518 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  2844.990 ±(99.9%) 395.416 ms/op [Average]
+  (min, avg, max) = (2757.518, 2844.990, 3012.182), stdev = 102.688
+  CI (99.9%): [2449.574, 3240.406] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 25, workload = Q14)
+
+# Run progress: 36.67% complete, ETA 00:32:43
+# Fork: 1 of 1
+# Warmup Iteration   1: 2342.842 ms/op
+# Warmup Iteration   2: 2503.163 ms/op
+# Warmup Iteration   3: 2304.299 ms/op
+Iteration   1: 2459.424 ms/op
+Iteration   2: 2553.484 ms/op
+Iteration   3: 2429.721 ms/op
+Iteration   4: 2480.086 ms/op
+Iteration   5: 2517.639 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  2488.071 ±(99.9%) 187.086 ms/op [Average]
+  (min, avg, max) = (2429.721, 2488.071, 2553.484), stdev = 48.586
+  CI (99.9%): [2300.985, 2675.157] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushAll
+# Parameters: (scale = 25, workload = ALL14)
+
+# Run progress: 38.33% complete, ETA 00:31:38
+# Fork: 1 of 1
+# Warmup Iteration   1: 4644.205 ms/op
+# Warmup Iteration   2: 4528.286 ms/op
+# Warmup Iteration   3: 4863.183 ms/op
+Iteration   1: 5204.251 ms/op
+Iteration   2: 4875.197 ms/op
+Iteration   3: 4590.465 ms/op
+Iteration   4: 4223.515 ms/op
+Iteration   5: 4309.367 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushAll":
+  4640.559 ±(99.9%) 1562.867 ms/op [Average]
+  (min, avg, max) = (4223.515, 4640.559, 5204.251), stdev = 405.872
+  CI (99.9%): [3077.692, 6203.426] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 1, workload = Q1)
+
+# Run progress: 40.00% complete, ETA 00:31:18
+# Fork: 1 of 1
+# Warmup Iteration   1: 27.716 ms/op
+# Warmup Iteration   2: 27.006 ms/op
+# Warmup Iteration   3: 26.327 ms/op
+Iteration   1: 26.544 ms/op
+Iteration   2: 26.182 ms/op
+Iteration   3: 25.721 ms/op
+Iteration   4: 25.931 ms/op
+Iteration   5: 25.415 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  25.959 ±(99.9%) 1.662 ms/op [Average]
+  (min, avg, max) = (25.415, 25.959, 26.544), stdev = 0.432
+  CI (99.9%): [24.297, 27.620] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 1, workload = Q9)
+
+# Run progress: 41.67% complete, ETA 00:29:27
+# Fork: 1 of 1
+# Warmup Iteration   1: 47.513 ms/op
+# Warmup Iteration   2: 48.138 ms/op
+# Warmup Iteration   3: 44.953 ms/op
+Iteration   1: 44.876 ms/op
+Iteration   2: 46.320 ms/op
+Iteration   3: 47.444 ms/op
+Iteration   4: 45.921 ms/op
+Iteration   5: 45.196 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  45.951 ±(99.9%) 3.894 ms/op [Average]
+  (min, avg, max) = (44.876, 45.951, 47.444), stdev = 1.011
+  CI (99.9%): [42.057, 49.846] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 1, workload = Q14)
+
+# Run progress: 43.33% complete, ETA 00:27:43
+# Fork: 1 of 1
+# Warmup Iteration   1: 28.119 ms/op
+# Warmup Iteration   2: 28.646 ms/op
+# Warmup Iteration   3: 28.663 ms/op
+Iteration   1: 27.522 ms/op
+Iteration   2: 26.694 ms/op
+Iteration   3: 28.586 ms/op
+Iteration   4: 27.779 ms/op
+Iteration   5: 28.350 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  27.786 ±(99.9%) 2.868 ms/op [Average]
+  (min, avg, max) = (26.694, 27.786, 28.586), stdev = 0.745
+  CI (99.9%): [24.918, 30.655] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 1, workload = ALL14)
+
+# Run progress: 45.00% complete, ETA 00:26:07
+# Fork: 1 of 1
+# Warmup Iteration   1: 111.520 ms/op
+# Warmup Iteration   2: 115.897 ms/op
+# Warmup Iteration   3: 115.210 ms/op
+Iteration   1: 110.424 ms/op
+Iteration   2: 104.271 ms/op
+Iteration   3: 106.536 ms/op
+Iteration   4: 103.123 ms/op
+Iteration   5: 102.913 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  105.453 ±(99.9%) 12.047 ms/op [Average]
+  (min, avg, max) = (102.913, 105.453, 110.424), stdev = 3.129
+  CI (99.9%): [93.406, 117.501] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 10, workload = Q1)
+
+# Run progress: 46.67% complete, ETA 00:24:37
+# Fork: 1 of 1
+# Warmup Iteration   1: 347.730 ms/op
+# Warmup Iteration   2: 363.538 ms/op
+# Warmup Iteration   3: 321.506 ms/op
+Iteration   1: 308.282 ms/op
+Iteration   2: 321.106 ms/op
+Iteration   3: 310.473 ms/op
+Iteration   4: 313.666 ms/op
+Iteration   5: 310.307 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  312.767 ±(99.9%) 19.423 ms/op [Average]
+  (min, avg, max) = (308.282, 312.767, 321.106), stdev = 5.044
+  CI (99.9%): [293.344, 332.190] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 10, workload = Q9)
+
+# Run progress: 48.33% complete, ETA 00:23:22
+# Fork: 1 of 1
+# Warmup Iteration   1: 662.801 ms/op
+# Warmup Iteration   2: 656.190 ms/op
+# Warmup Iteration   3: 629.217 ms/op
+Iteration   1: 617.878 ms/op
+Iteration   2: 618.435 ms/op
+Iteration   3: 611.188 ms/op
+Iteration   4: 609.966 ms/op
+Iteration   5: 608.375 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  613.168 ±(99.9%) 17.966 ms/op [Average]
+  (min, avg, max) = (608.375, 613.168, 618.435), stdev = 4.666
+  CI (99.9%): [595.203, 631.134] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 10, workload = Q14)
+
+# Run progress: 50.00% complete, ETA 00:22:12
+# Fork: 1 of 1
+# Warmup Iteration   1: 357.394 ms/op
+# Warmup Iteration   2: 361.647 ms/op
+# Warmup Iteration   3: 404.182 ms/op
+Iteration   1: 355.645 ms/op
+Iteration   2: 346.486 ms/op
+Iteration   3: 376.321 ms/op
+Iteration   4: 346.601 ms/op
+Iteration   5: 347.077 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  354.426 ±(99.9%) 49.431 ms/op [Average]
+  (min, avg, max) = (346.486, 354.426, 376.321), stdev = 12.837
+  CI (99.9%): [304.995, 403.857] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 10, workload = ALL14)
+
+# Run progress: 51.67% complete, ETA 00:21:04
+# Fork: 1 of 1
+# Warmup Iteration   1: 1614.661 ms/op
+# Warmup Iteration   2: 1628.676 ms/op
+# Warmup Iteration   3: 1708.520 ms/op
+Iteration   1: 1726.337 ms/op
+Iteration   2: 1597.514 ms/op
+Iteration   3: 1628.173 ms/op
+Iteration   4: 1630.705 ms/op
+Iteration   5: 1477.892 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  1612.124 ±(99.9%) 343.760 ms/op [Average]
+  (min, avg, max) = (1477.892, 1612.124, 1726.337), stdev = 89.273
+  CI (99.9%): [1268.364, 1955.884] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 25, workload = Q1)
+
+# Run progress: 53.33% complete, ETA 00:20:06
+# Fork: 1 of 1
+# Warmup Iteration   1: 918.944 ms/op
+# Warmup Iteration   2: 838.149 ms/op
+# Warmup Iteration   3: 841.259 ms/op
+Iteration   1: 839.287 ms/op
+Iteration   2: 877.378 ms/op
+Iteration   3: 800.178 ms/op
+Iteration   4: 808.728 ms/op
+Iteration   5: 814.695 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  828.053 ±(99.9%) 120.052 ms/op [Average]
+  (min, avg, max) = (800.178, 828.053, 877.378), stdev = 31.177
+  CI (99.9%): [708.001, 948.105] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 25, workload = Q9)
+
+# Run progress: 55.00% complete, ETA 00:19:18
+# Fork: 1 of 1
+# Warmup Iteration   1: 1654.807 ms/op
+# Warmup Iteration   2: 1666.520 ms/op
+# Warmup Iteration   3: 1669.618 ms/op
+Iteration   1: 1643.690 ms/op
+Iteration   2: 1688.029 ms/op
+Iteration   3: 1664.271 ms/op
+Iteration   4: 1681.139 ms/op
+Iteration   5: 1725.230 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  1680.472 ±(99.9%) 116.735 ms/op [Average]
+  (min, avg, max) = (1643.690, 1680.472, 1725.230), stdev = 30.316
+  CI (99.9%): [1563.736, 1797.207] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 25, workload = Q14)
+
+# Run progress: 56.67% complete, ETA 00:18:33
+# Fork: 1 of 1
+# Warmup Iteration   1: 991.718 ms/op
+# Warmup Iteration   2: 971.574 ms/op
+# Warmup Iteration   3: 920.563 ms/op
+Iteration   1: 925.817 ms/op
+Iteration   2: 960.218 ms/op
+Iteration   3: 929.473 ms/op
+Iteration   4: 933.630 ms/op
+Iteration   5: 954.751 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  940.778 ±(99.9%) 60.145 ms/op [Average]
+  (min, avg, max) = (925.817, 940.778, 960.218), stdev = 15.620
+  CI (99.9%): [880.633, 1000.923] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushMatched
+# Parameters: (scale = 25, workload = ALL14)
+
+# Run progress: 58.33% complete, ETA 00:17:47
+# Fork: 1 of 1
+# Warmup Iteration   1: 3658.432 ms/op
+# Warmup Iteration   2: 3900.239 ms/op
+# Warmup Iteration   3: 4062.250 ms/op
+Iteration   1: 4148.044 ms/op
+Iteration   2: 3914.517 ms/op
+Iteration   3: 3849.665 ms/op
+Iteration   4: 4183.104 ms/op
+Iteration   5: 3871.305 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushMatched":
+  3993.327 ±(99.9%) 613.969 ms/op [Average]
+  (min, avg, max) = (3849.665, 3993.327, 4183.104), stdev = 159.446
+  CI (99.9%): [3379.358, 4607.296] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 1, workload = Q1)
+
+# Run progress: 60.00% complete, ETA 00:17:20
+# Fork: 1 of 1
+# Warmup Iteration   1: 24.539 ms/op
+# Warmup Iteration   2: 23.607 ms/op
+# Warmup Iteration   3: 23.712 ms/op
+Iteration   1: 23.435 ms/op
+Iteration   2: 23.109 ms/op
+Iteration   3: 23.140 ms/op
+Iteration   4: 23.041 ms/op
+Iteration   5: 23.169 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  23.179 ±(99.9%) 0.581 ms/op [Average]
+  (min, avg, max) = (23.041, 23.179, 23.435), stdev = 0.151
+  CI (99.9%): [22.597, 23.760] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 1, workload = Q9)
+
+# Run progress: 61.67% complete, ETA 00:16:16
+# Fork: 1 of 1
+# Warmup Iteration   1: 34.677 ms/op
+# Warmup Iteration   2: 34.220 ms/op
+# Warmup Iteration   3: 34.716 ms/op
+Iteration   1: 34.380 ms/op
+Iteration   2: 34.451 ms/op
+Iteration   3: 33.837 ms/op
+Iteration   4: 33.936 ms/op
+Iteration   5: 34.152 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  34.151 ±(99.9%) 1.032 ms/op [Average]
+  (min, avg, max) = (33.837, 34.151, 34.451), stdev = 0.268
+  CI (99.9%): [33.120, 35.183] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 1, workload = Q14)
+
+# Run progress: 63.33% complete, ETA 00:15:15
+# Fork: 1 of 1
+# Warmup Iteration   1: 28.246 ms/op
+# Warmup Iteration   2: 27.988 ms/op
+# Warmup Iteration   3: 28.063 ms/op
+Iteration   1: 28.060 ms/op
+Iteration   2: 26.559 ms/op
+Iteration   3: 26.710 ms/op
+Iteration   4: 28.301 ms/op
+Iteration   5: 27.361 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  27.398 ±(99.9%) 3.003 ms/op [Average]
+  (min, avg, max) = (26.559, 27.398, 28.301), stdev = 0.780
+  CI (99.9%): [24.396, 30.401] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 1, workload = ALL14)
+
+# Run progress: 65.00% complete, ETA 00:14:16
+# Fork: 1 of 1
+# Warmup Iteration   1: 83.171 ms/op
+# Warmup Iteration   2: 80.200 ms/op
+# Warmup Iteration   3: 77.188 ms/op
+Iteration   1: 77.685 ms/op
+Iteration   2: 77.853 ms/op
+Iteration   3: 78.671 ms/op
+Iteration   4: 78.528 ms/op
+Iteration   5: 79.884 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  78.524 ±(99.9%) 3.349 ms/op [Average]
+  (min, avg, max) = (77.685, 78.524, 79.884), stdev = 0.870
+  CI (99.9%): [75.176, 81.873] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 10, workload = Q1)
+
+# Run progress: 66.67% complete, ETA 00:13:20
+# Fork: 1 of 1
+# Warmup Iteration   1: 301.899 ms/op
+# Warmup Iteration   2: 310.994 ms/op
+# Warmup Iteration   3: 314.545 ms/op
+Iteration   1: 296.386 ms/op
+Iteration   2: 306.102 ms/op
+Iteration   3: 296.362 ms/op
+Iteration   4: 296.865 ms/op
+Iteration   5: 302.140 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  299.571 ±(99.9%) 16.896 ms/op [Average]
+  (min, avg, max) = (296.362, 299.571, 306.102), stdev = 4.388
+  CI (99.9%): [282.675, 316.467] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 10, workload = Q9)
+
+# Run progress: 68.33% complete, ETA 00:12:30
+# Fork: 1 of 1
+# Warmup Iteration   1: 493.368 ms/op
+# Warmup Iteration   2: 479.974 ms/op
+# Warmup Iteration   3: 477.040 ms/op
+Iteration   1: 474.405 ms/op
+Iteration   2: 468.155 ms/op
+Iteration   3: 481.136 ms/op
+Iteration   4: 482.859 ms/op
+Iteration   5: 464.722 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  474.255 ±(99.9%) 30.410 ms/op [Average]
+  (min, avg, max) = (464.722, 474.255, 482.859), stdev = 7.897
+  CI (99.9%): [443.845, 504.665] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 10, workload = Q14)
+
+# Run progress: 70.00% complete, ETA 00:11:43
+# Fork: 1 of 1
+# Warmup Iteration   1: 342.676 ms/op
+# Warmup Iteration   2: 347.209 ms/op
+# Warmup Iteration   3: 338.561 ms/op
+Iteration   1: 323.882 ms/op
+Iteration   2: 327.833 ms/op
+Iteration   3: 323.978 ms/op
+Iteration   4: 327.918 ms/op
+Iteration   5: 321.473 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  325.017 ±(99.9%) 10.766 ms/op [Average]
+  (min, avg, max) = (321.473, 325.017, 327.918), stdev = 2.796
+  CI (99.9%): [314.250, 335.783] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 10, workload = ALL14)
+
+# Run progress: 71.67% complete, ETA 00:10:56
+# Fork: 1 of 1
+# Warmup Iteration   1: 1102.899 ms/op
+# Warmup Iteration   2: 1113.463 ms/op
+# Warmup Iteration   3: 1110.272 ms/op
+Iteration   1: 1113.571 ms/op
+Iteration   2: 1025.990 ms/op
+Iteration   3: 1114.293 ms/op
+Iteration   4: 1107.001 ms/op
+Iteration   5: 1117.058 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  1095.583 ±(99.9%) 150.476 ms/op [Average]
+  (min, avg, max) = (1025.990, 1095.583, 1117.058), stdev = 39.078
+  CI (99.9%): [945.107, 1246.059] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 25, workload = Q1)
+
+# Run progress: 73.33% complete, ETA 00:10:12
+# Fork: 1 of 1
+# Warmup Iteration   1: 837.715 ms/op
+# Warmup Iteration   2: 823.496 ms/op
+# Warmup Iteration   3: 818.145 ms/op
+Iteration   1: 814.710 ms/op
+Iteration   2: 843.582 ms/op
+Iteration   3: 814.455 ms/op
+Iteration   4: 864.969 ms/op
+Iteration   5: 907.659 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  849.075 ±(99.9%) 150.304 ms/op [Average]
+  (min, avg, max) = (814.455, 849.075, 907.659), stdev = 39.034
+  CI (99.9%): [698.771, 999.379] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 25, workload = Q9)
+
+# Run progress: 75.00% complete, ETA 00:09:34
+# Fork: 1 of 1
+# Warmup Iteration   1: 1366.156 ms/op
+# Warmup Iteration   2: 1277.871 ms/op
+# Warmup Iteration   3: 1286.656 ms/op
+Iteration   1: 1292.499 ms/op
+Iteration   2: 1292.299 ms/op
+Iteration   3: 1288.725 ms/op
+Iteration   4: 1339.201 ms/op
+Iteration   5: 1341.044 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  1310.754 ±(99.9%) 103.428 ms/op [Average]
+  (min, avg, max) = (1288.725, 1310.754, 1341.044), stdev = 26.860
+  CI (99.9%): [1207.326, 1414.182] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 25, workload = Q14)
+
+# Run progress: 76.67% complete, ETA 00:08:55
+# Fork: 1 of 1
+# Warmup Iteration   1: 899.962 ms/op
+# Warmup Iteration   2: 877.545 ms/op
+# Warmup Iteration   3: 870.012 ms/op
+Iteration   1: 869.072 ms/op
+Iteration   2: 1011.421 ms/op
+Iteration   3: 846.314 ms/op
+Iteration   4: 850.110 ms/op
+Iteration   5: 851.328 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  885.649 ±(99.9%) 272.836 ms/op [Average]
+  (min, avg, max) = (846.314, 885.649, 1011.421), stdev = 70.855
+  CI (99.9%): [612.813, 1158.485] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.pushNone
+# Parameters: (scale = 25, workload = ALL14)
+
+# Run progress: 78.33% complete, ETA 00:08:16
+# Fork: 1 of 1
+# Warmup Iteration   1: 3145.609 ms/op
+# Warmup Iteration   2: 3005.017 ms/op
+# Warmup Iteration   3: 3052.525 ms/op
+Iteration   1: 3068.463 ms/op
+Iteration   2: 2645.449 ms/op
+Iteration   3: 2535.028 ms/op
+Iteration   4: 3057.620 ms/op
+Iteration   5: 3025.821 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.pushNone":
+  2866.477 ±(99.9%) 984.433 ms/op [Average]
+  (min, avg, max) = (2535.028, 2866.477, 3068.463), stdev = 255.654
+  CI (99.9%): [1882.043, 3850.910] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 1, workload = Q1)
+
+# Run progress: 80.00% complete, ETA 00:07:43
+# Fork: 1 of 1
+# Warmup Iteration   1: 67.489 ms/op
+# Warmup Iteration   2: 65.429 ms/op
+# Warmup Iteration   3: 65.361 ms/op
+Iteration   1: 65.362 ms/op
+Iteration   2: 65.369 ms/op
+Iteration   3: 65.156 ms/op
+Iteration   4: 65.280 ms/op
+Iteration   5: 65.630 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  65.360 ±(99.9%) 0.670 ms/op [Average]
+  (min, avg, max) = (65.156, 65.360, 65.630), stdev = 0.174
+  CI (99.9%): [64.690, 66.030] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 1, workload = Q9)
+
+# Run progress: 81.67% complete, ETA 00:06:58
+# Fork: 1 of 1
+# Warmup Iteration   1: 76.955 ms/op
+# Warmup Iteration   2: 74.972 ms/op
+# Warmup Iteration   3: 74.932 ms/op
+Iteration   1: 74.477 ms/op
+Iteration   2: 77.543 ms/op
+Iteration   3: 78.753 ms/op
+Iteration   4: 74.302 ms/op
+Iteration   5: 73.988 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  75.813 ±(99.9%) 8.401 ms/op [Average]
+  (min, avg, max) = (73.988, 75.813, 78.753), stdev = 2.182
+  CI (99.9%): [67.412, 84.213] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 1, workload = Q14)
+
+# Run progress: 83.33% complete, ETA 00:06:14
+# Fork: 1 of 1
+# Warmup Iteration   1: 71.675 ms/op
+# Warmup Iteration   2: 70.532 ms/op
+# Warmup Iteration   3: 70.128 ms/op
+Iteration   1: 68.796 ms/op
+Iteration   2: 68.847 ms/op
+Iteration   3: 68.984 ms/op
+Iteration   4: 69.784 ms/op
+Iteration   5: 68.727 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  69.028 ±(99.9%) 1.668 ms/op [Average]
+  (min, avg, max) = (68.727, 69.028, 69.784), stdev = 0.433
+  CI (99.9%): [67.359, 70.696] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 1, workload = ALL14)
+
+# Run progress: 85.00% complete, ETA 00:05:32
+# Fork: 1 of 1
+# Warmup Iteration   1: 102.189 ms/op
+# Warmup Iteration   2: 101.150 ms/op
+# Warmup Iteration   3: 99.504 ms/op
+Iteration   1: 100.844 ms/op
+Iteration   2: 100.010 ms/op
+Iteration   3: 100.021 ms/op
+Iteration   4: 100.089 ms/op
+Iteration   5: 100.285 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  100.250 ±(99.9%) 1.347 ms/op [Average]
+  (min, avg, max) = (100.010, 100.250, 100.844), stdev = 0.350
+  CI (99.9%): [98.902, 101.597] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 10, workload = Q1)
+
+# Run progress: 86.67% complete, ETA 00:04:51
+# Fork: 1 of 1
+# Warmup Iteration   1: 798.763 ms/op
+# Warmup Iteration   2: 762.353 ms/op
+# Warmup Iteration   3: 821.399 ms/op
+Iteration   1: 809.108 ms/op
+Iteration   2: 756.828 ms/op
+Iteration   3: 771.434 ms/op
+Iteration   4: 785.786 ms/op
+Iteration   5: 760.875 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  776.806 ±(99.9%) 81.817 ms/op [Average]
+  (min, avg, max) = (756.828, 776.806, 809.108), stdev = 21.248
+  CI (99.9%): [694.989, 858.623] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 10, workload = Q9)
+
+# Run progress: 88.33% complete, ETA 00:04:13
+# Fork: 1 of 1
+# Warmup Iteration   1: 949.402 ms/op
+# Warmup Iteration   2: 989.835 ms/op
+# Warmup Iteration   3: 991.390 ms/op
+Iteration   1: 904.788 ms/op
+Iteration   2: 890.988 ms/op
+Iteration   3: 897.178 ms/op
+Iteration   4: 885.822 ms/op
+Iteration   5: 891.453 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  894.046 ±(99.9%) 27.828 ms/op [Average]
+  (min, avg, max) = (885.822, 894.046, 904.788), stdev = 7.227
+  CI (99.9%): [866.217, 921.874] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 10, workload = Q14)
+
+# Run progress: 90.00% complete, ETA 00:03:35
+# Fork: 1 of 1
+# Warmup Iteration   1: 873.554 ms/op
+# Warmup Iteration   2: 884.173 ms/op
+# Warmup Iteration   3: 839.020 ms/op
+Iteration   1: 842.370 ms/op
+Iteration   2: 829.802 ms/op
+Iteration   3: 818.464 ms/op
+Iteration   4: 826.148 ms/op
+Iteration   5: 846.343 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  832.625 ±(99.9%) 44.474 ms/op [Average]
+  (min, avg, max) = (818.464, 832.625, 846.343), stdev = 11.550
+  CI (99.9%): [788.151, 877.099] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 10, workload = ALL14)
+
+# Run progress: 91.67% complete, ETA 00:02:58
+# Fork: 1 of 1
+# Warmup Iteration   1: 1156.523 ms/op
+# Warmup Iteration   2: 1161.064 ms/op
+# Warmup Iteration   3: 1137.705 ms/op
+Iteration   1: 1145.083 ms/op
+Iteration   2: 1183.273 ms/op
+Iteration   3: 1129.837 ms/op
+Iteration   4: 1147.792 ms/op
+Iteration   5: 1137.427 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  1148.682 ±(99.9%) 79.198 ms/op [Average]
+  (min, avg, max) = (1129.837, 1148.682, 1183.273), stdev = 20.567
+  CI (99.9%): [1069.484, 1227.880] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 25, workload = Q1)
+
+# Run progress: 93.33% complete, ETA 00:02:21
+# Fork: 1 of 1
+# Warmup Iteration   1: 2257.960 ms/op
+# Warmup Iteration   2: 2192.550 ms/op
+# Warmup Iteration   3: 2221.662 ms/op
+Iteration   1: 2174.697 ms/op
+Iteration   2: 2204.467 ms/op
+Iteration   3: 2212.022 ms/op
+Iteration   4: 2225.855 ms/op
+Iteration   5: 2097.369 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  2182.882 ±(99.9%) 197.673 ms/op [Average]
+  (min, avg, max) = (2097.369, 2182.882, 2225.855), stdev = 51.335
+  CI (99.9%): [1985.209, 2380.555] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 25, workload = Q9)
+
+# Run progress: 95.00% complete, ETA 00:01:46
+# Fork: 1 of 1
+# Warmup Iteration   1: 2767.961 ms/op
+# Warmup Iteration   2: 2634.484 ms/op
+# Warmup Iteration   3: 2664.486 ms/op
+Iteration   1: 2647.673 ms/op
+Iteration   2: 2718.995 ms/op
+Iteration   3: 2710.891 ms/op
+Iteration   4: 2590.339 ms/op
+Iteration   5: 2468.991 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  2627.378 ±(99.9%) 395.692 ms/op [Average]
+  (min, avg, max) = (2468.991, 2627.378, 2718.995), stdev = 102.760
+  CI (99.9%): [2231.686, 3023.069] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 25, workload = Q14)
+
+# Run progress: 96.67% complete, ETA 00:01:11
+# Fork: 1 of 1
+# Warmup Iteration   1: 2146.759 ms/op
+# Warmup Iteration   2: 2137.920 ms/op
+# Warmup Iteration   3: 2128.208 ms/op
+Iteration   1: 2181.562 ms/op
+Iteration   2: 2246.260 ms/op
+Iteration   3: 2209.273 ms/op
+Iteration   4: 2176.020 ms/op
+Iteration   5: 2150.511 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  2192.725 ±(99.9%) 140.502 ms/op [Average]
+  (min, avg, max) = (2150.511, 2192.725, 2246.260), stdev = 36.488
+  CI (99.9%): [2052.223, 2333.227] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 21.0.10, OpenJDK 64-Bit Server VM, 21.0.10+7-LTS
+# VM invoker: /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/java
+# VM options: -Xmx24g
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 3 iterations, 1 s each
+# Measurement: 5 iterations, 1 s each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Average time, time/op
+# Benchmark: org.quarser.bench.PushdownBenchmark.streamGraph
+# Parameters: (scale = 25, workload = ALL14)
+
+# Run progress: 98.33% complete, ETA 00:00:35
+# Fork: 1 of 1
+# Warmup Iteration   1: 3312.591 ms/op
+# Warmup Iteration   2: 3056.199 ms/op
+# Warmup Iteration   3: 3162.820 ms/op
+Iteration   1: 3173.427 ms/op
+Iteration   2: 3080.905 ms/op
+Iteration   3: 3157.245 ms/op
+Iteration   4: 3102.299 ms/op
+Iteration   5: 3086.931 ms/op
+
+
+Result "org.quarser.bench.PushdownBenchmark.streamGraph":
+  3120.161 ±(99.9%) 163.105 ms/op [Average]
+  (min, avg, max) = (3080.905, 3120.161, 3173.427), stdev = 42.358
+  CI (99.9%): [2957.056, 3283.267] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:36:16
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark                      (scale)  (workload)  Mode  Cnt      Score      Error  Units
+PushdownBenchmark.jena               1          Q1  avgt    5    401.759 ±   25.493  ms/op
+PushdownBenchmark.jena               1          Q9  avgt    5    427.459 ±   51.952  ms/op
+PushdownBenchmark.jena               1         Q14  avgt    5    405.726 ±   24.359  ms/op
+PushdownBenchmark.jena               1       ALL14  avgt    5    492.765 ±   92.432  ms/op
+PushdownBenchmark.jena              10          Q1  avgt    5   5732.680 ±  574.129  ms/op
+PushdownBenchmark.jena              10          Q9  avgt    5   6241.001 ± 1491.416  ms/op
+PushdownBenchmark.jena              10         Q14  avgt    5   5695.727 ±  294.768  ms/op
+PushdownBenchmark.jena              10       ALL14  avgt    5   6474.766 ±  299.892  ms/op
+PushdownBenchmark.jena              25          Q1  avgt    5  15708.519 ± 1533.231  ms/op
+PushdownBenchmark.jena              25          Q9  avgt    5  16318.180 ±  916.308  ms/op
+PushdownBenchmark.jena              25         Q14  avgt    5  15163.793 ± 1449.962  ms/op
+PushdownBenchmark.jena              25       ALL14  avgt    5  17740.004 ±  390.505  ms/op
+PushdownBenchmark.pushAll            1          Q1  avgt    5     67.552 ±    2.111  ms/op
+PushdownBenchmark.pushAll            1          Q9  avgt    5     77.910 ±    3.327  ms/op
+PushdownBenchmark.pushAll            1         Q14  avgt    5     69.989 ±    6.414  ms/op
+PushdownBenchmark.pushAll            1       ALL14  avgt    5    123.223 ±   13.711  ms/op
+PushdownBenchmark.pushAll           10          Q1  avgt    5    887.808 ±   92.021  ms/op
+PushdownBenchmark.pushAll           10          Q9  avgt    5   1074.249 ±  241.207  ms/op
+PushdownBenchmark.pushAll           10         Q14  avgt    5    907.777 ±  148.482  ms/op
+PushdownBenchmark.pushAll           10       ALL14  avgt    5   1743.695 ±  319.137  ms/op
+PushdownBenchmark.pushAll           25          Q1  avgt    5   2312.337 ±  412.612  ms/op
+PushdownBenchmark.pushAll           25          Q9  avgt    5   2844.990 ±  395.416  ms/op
+PushdownBenchmark.pushAll           25         Q14  avgt    5   2488.071 ±  187.086  ms/op
+PushdownBenchmark.pushAll           25       ALL14  avgt    5   4640.559 ± 1562.867  ms/op
+PushdownBenchmark.pushMatched        1          Q1  avgt    5     25.959 ±    1.662  ms/op
+PushdownBenchmark.pushMatched        1          Q9  avgt    5     45.951 ±    3.894  ms/op
+PushdownBenchmark.pushMatched        1         Q14  avgt    5     27.786 ±    2.868  ms/op
+PushdownBenchmark.pushMatched        1       ALL14  avgt    5    105.453 ±   12.047  ms/op
+PushdownBenchmark.pushMatched       10          Q1  avgt    5    312.767 ±   19.423  ms/op
+PushdownBenchmark.pushMatched       10          Q9  avgt    5    613.168 ±   17.966  ms/op
+PushdownBenchmark.pushMatched       10         Q14  avgt    5    354.426 ±   49.431  ms/op
+PushdownBenchmark.pushMatched       10       ALL14  avgt    5   1612.124 ±  343.760  ms/op
+PushdownBenchmark.pushMatched       25          Q1  avgt    5    828.053 ±  120.052  ms/op
+PushdownBenchmark.pushMatched       25          Q9  avgt    5   1680.472 ±  116.735  ms/op
+PushdownBenchmark.pushMatched       25         Q14  avgt    5    940.778 ±   60.145  ms/op
+PushdownBenchmark.pushMatched       25       ALL14  avgt    5   3993.327 ±  613.969  ms/op
+PushdownBenchmark.pushNone           1          Q1  avgt    5     23.179 ±    0.581  ms/op
+PushdownBenchmark.pushNone           1          Q9  avgt    5     34.151 ±    1.032  ms/op
+PushdownBenchmark.pushNone           1         Q14  avgt    5     27.398 ±    3.003  ms/op
+PushdownBenchmark.pushNone           1       ALL14  avgt    5     78.524 ±    3.349  ms/op
+PushdownBenchmark.pushNone          10          Q1  avgt    5    299.571 ±   16.896  ms/op
+PushdownBenchmark.pushNone          10          Q9  avgt    5    474.255 ±   30.410  ms/op
+PushdownBenchmark.pushNone          10         Q14  avgt    5    325.017 ±   10.766  ms/op
+PushdownBenchmark.pushNone          10       ALL14  avgt    5   1095.583 ±  150.476  ms/op
+PushdownBenchmark.pushNone          25          Q1  avgt    5    849.075 ±  150.304  ms/op
+PushdownBenchmark.pushNone          25          Q9  avgt    5   1310.754 ±  103.428  ms/op
+PushdownBenchmark.pushNone          25         Q14  avgt    5    885.649 ±  272.836  ms/op
+PushdownBenchmark.pushNone          25       ALL14  avgt    5   2866.477 ±  984.433  ms/op
+PushdownBenchmark.streamGraph        1          Q1  avgt    5     65.360 ±    0.670  ms/op
+PushdownBenchmark.streamGraph        1          Q9  avgt    5     75.813 ±    8.401  ms/op
+PushdownBenchmark.streamGraph        1         Q14  avgt    5     69.028 ±    1.668  ms/op
+PushdownBenchmark.streamGraph        1       ALL14  avgt    5    100.250 ±    1.347  ms/op
+PushdownBenchmark.streamGraph       10          Q1  avgt    5    776.806 ±   81.817  ms/op
+PushdownBenchmark.streamGraph       10          Q9  avgt    5    894.046 ±   27.828  ms/op
+PushdownBenchmark.streamGraph       10         Q14  avgt    5    832.625 ±   44.474  ms/op
+PushdownBenchmark.streamGraph       10       ALL14  avgt    5   1148.682 ±   79.198  ms/op
+PushdownBenchmark.streamGraph       25          Q1  avgt    5   2182.882 ±  197.673  ms/op
+PushdownBenchmark.streamGraph       25          Q9  avgt    5   2627.378 ±  395.692  ms/op
+PushdownBenchmark.streamGraph       25         Q14  avgt    5   2192.725 ±  140.502  ms/op
+PushdownBenchmark.streamGraph       25       ALL14  avgt    5   3120.161 ±  163.105  ms/op
+
+Benchmark result is saved to bench-results/jmh-20261215-134538.json
+results: bench-results/jmh-20261215-134538.json

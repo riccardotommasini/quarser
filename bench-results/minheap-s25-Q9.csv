@@ -1,0 +1,6 @@
+scale,workload,contender,xmx_mb,ms
+25,Q9,jena,6144,21488
+25,Q9,streamGraph,1024,4905
+25,Q9,pushNone,512,1507
+25,Q9,pushMatched,512,2059
+25,Q9,pushAll,2048,3286

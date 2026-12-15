@@ -1,0 +1,59 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{libertine}
+\usepackage[libertine]{newtxmath}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{calc,patterns}
+\pgfplotsset{compat=1.18}
+\definecolor{oiOrange}{HTML}{E69F00}\definecolor{oiSky}{HTML}{56B4E9}\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiBlue}{HTML}{0072B2}\definecolor{oiVermillion}{HTML}{D55E00}\definecolor{oiPurple}{HTML}{CC79A7}
+\pgfplotsset{vldb/.style={
+  font=\footnotesize, tick label style={font=\footnotesize}, label style={font=\footnotesize},
+  title style={font=\footnotesize, yshift=-3pt},
+  legend cell align=left,
+  legend style={font=\scriptsize, draw=none, fill=none, inner sep=1pt,
+                /tikz/every even column/.append style={column sep=5pt}, /tikz/every odd column/.append style={column sep=0pt}},
+  axis line style={line width=0.4pt}, tick style={line width=0.4pt}, major tick length=2pt, minor tick num=0,
+  grid=major, grid style={line width=0.2pt, draw=black!15}, scaled ticks=false,
+  every axis plot/.append style={line width=0.7pt, mark size=1.5pt},
+  error bars/error bar style={line width=0.4pt}, error bars/error mark options={mark size=1pt, line width=0.4pt}}}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[vldb, group style={group size=4 by 1, horizontal sep=0.55cm, y descriptions at=edge left}, width=1.9in, height=1.55in, xmode=log, ymode=log, xtick={1,10,25,50}, xticklabels={1,10,25,50}, ymin=10, ymax=100000]
+\nextgroupplot[legend to name=latleg, legend columns=5, ylabel={Time (ms)}, title={Q1 (selective)}]
+\addplot[color=oiVermillion, dashed, mark=square*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,401.759) +- (0,25.4927) (10,5732.68) +- (0,574.129) (25,15708.5) +- (0,1533.23) (50,35470.5) +- (0,13097.6)};
+\addlegendentry{Jena}
+\addplot[color=oiBlue, dash pattern=on 3pt off 1.5pt on 1pt off 1.5pt, mark=triangle*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,65.3595) +- (0,0.669978) (10,776.806) +- (0,81.8167) (25,2182.88) +- (0,197.673) (50,4980.2) +- (0,448.885)};
+\addlegendentry{Stream+graph}
+\addplot[color=black, line width=1.1pt, mark=*, mark size=2pt, error bars/.cd, y dir=both, y explicit] coordinates {(1,23.1786) +- (0,0.581361) (10,299.571) +- (0,16.8961) (25,849.075) +- (0,150.304) (50,1563.48) +- (0,881.57)};
+\addlegendentry{Quarser (none)}
+\addplot[color=oiGreen, densely dotted, mark=diamond*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,25.9587) +- (0,1.66166) (10,312.767) +- (0,19.4233) (25,828.053) +- (0,120.052) (50,1716.75) +- (0,284.658)};
+\addlegendentry{Quarser (matched)}
+\addplot[color=oiSky, solid, mark=o, mark options={solid, fill=white}, error bars/.cd, y dir=both, y explicit] coordinates {(1,67.5519) +- (0,2.11149) (10,887.808) +- (0,92.0207) (25,2312.34) +- (0,412.612) (50,5244.28) +- (0,1971.73)};
+\addlegendentry{Quarser (all)}
+\nextgroupplot[ title={Q9 (3-way join)}]
+\addplot[color=oiVermillion, dashed, mark=square*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,427.459) +- (0,51.9522) (10,6241) +- (0,1491.42) (25,16318.2) +- (0,916.308) (50,35268.7) +- (0,11169.5)};
+\addplot[color=oiBlue, dash pattern=on 3pt off 1.5pt on 1pt off 1.5pt, mark=triangle*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,75.8126) +- (0,8.40052) (10,894.046) +- (0,27.8284) (25,2627.38) +- (0,395.692) (50,5956.02) +- (0,4377.71)};
+\addplot[color=black, line width=1.1pt, mark=*, mark size=2pt, error bars/.cd, y dir=both, y explicit] coordinates {(1,34.1511) +- (0,1.03153) (10,474.255) +- (0,30.4102) (25,1310.75) +- (0,103.428) (50,3058.47) +- (0,2752.62)};
+\addplot[color=oiGreen, densely dotted, mark=diamond*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,45.9513) +- (0,3.89425) (10,613.168) +- (0,17.9659) (25,1680.47) +- (0,116.735) (50,3991.2) +- (0,3592.08)};
+\addplot[color=oiSky, solid, mark=o, mark options={solid, fill=white}, error bars/.cd, y dir=both, y explicit] coordinates {(1,77.9103) +- (0,3.32698) (10,1074.25) +- (0,241.207) (25,2844.99) +- (0,395.416) (50,6224.07) +- (0,5601.66)};
+\nextgroupplot[ title={Q14 (one bulk pattern)}]
+\addplot[color=oiVermillion, dashed, mark=square*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,405.726) +- (0,24.3592) (10,5695.73) +- (0,294.768) (25,15163.8) +- (0,1449.96) (50,39165.9) +- (0,13802)};
+\addplot[color=oiBlue, dash pattern=on 3pt off 1.5pt on 1pt off 1.5pt, mark=triangle*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,69.0275) +- (0,1.66807) (10,832.625) +- (0,44.4742) (25,2192.73) +- (0,140.502) (50,5410.96) +- (0,2392.7)};
+\addplot[color=black, line width=1.1pt, mark=*, mark size=2pt, error bars/.cd, y dir=both, y explicit] coordinates {(1,27.3983) +- (0,3.00267) (10,325.017) +- (0,10.7663) (25,885.649) +- (0,272.836) (50,1759.62) +- (0,1425.31)};
+\addplot[color=oiGreen, densely dotted, mark=diamond*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,27.7864) +- (0,2.86826) (10,354.426) +- (0,49.4312) (25,940.778) +- (0,60.1452) (50,1894.96) +- (0,291.356)};
+\addplot[color=oiSky, solid, mark=o, mark options={solid, fill=white}, error bars/.cd, y dir=both, y explicit] coordinates {(1,69.989) +- (0,6.41408) (10,907.777) +- (0,148.482) (25,2488.07) +- (0,187.086) (50,5430.43) +- (0,4887.39)};
+\nextgroupplot[ title={Q1--Q14 in one pass}]
+\addplot[color=oiVermillion, dashed, mark=square*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,492.765) +- (0,92.4319) (10,6474.77) +- (0,299.892) (25,17740) +- (0,390.505) (50,41288.6) +- (0,13066.2)};
+\addplot[color=oiBlue, dash pattern=on 3pt off 1.5pt on 1pt off 1.5pt, mark=triangle*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,100.25) +- (0,1.34747) (10,1148.68) +- (0,79.198) (25,3120.16) +- (0,163.105) (50,7095.75) +- (0,3792.41)};
+\addplot[color=black, line width=1.1pt, mark=*, mark size=2pt, error bars/.cd, y dir=both, y explicit] coordinates {(1,78.5242) +- (0,3.34862) (10,1095.58) +- (0,150.476) (25,2866.48) +- (0,984.433) (50,5522.37) +- (0,1483.06)};
+\addplot[color=oiGreen, densely dotted, mark=diamond*, mark options={solid}, error bars/.cd, y dir=both, y explicit] coordinates {(1,105.453) +- (0,12.0475) (10,1612.12) +- (0,343.76) (25,3993.33) +- (0,613.969) (50,8589.41) +- (0,1414.6)};
+\addplot[color=oiSky, solid, mark=o, mark options={solid, fill=white}, error bars/.cd, y dir=both, y explicit] coordinates {(1,123.223) +- (0,13.7109) (10,1743.69) +- (0,319.137) (25,4640.56) +- (0,1562.87) (50,9811.69) +- (0,2284.71)};
+\end{groupplot}
+\path (group c1r1.north west) -- (group c4r1.north east) coordinate[midway] (top);
+\node[anchor=south] at ($(top)+(0,1.9em)$) {\ref{latleg}};
+\path (group c1r1.south west) -- (group c4r1.south east) coordinate[midway] (bot);
+\node[anchor=north, font=\footnotesize] at ($(bot)+(0,-1.5em)$) {LUBM scale (number of universities)};
+\end{tikzpicture}
+\end{document}

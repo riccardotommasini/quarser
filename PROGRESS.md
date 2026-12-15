@@ -91,3 +91,13 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - Ran `mvn -q test` with Temurin JDK 21 (arm64): 10 tests, 0 failures, 0 errors (surefire report). Not run: any benchmark, any parser-pushdown code (none exists).
 - The default `java` on the machine is an x86 JDK 13 that fails to start; JDK 21 must be selected through `JAVA_HOME`.
 - Git initialised locally with `origin` set to the upstream URL. Nothing committed or pushed.
+
+### 2026-12-15 · First real benchmark (LUBM 1/10/25/50, materialised)
+
+- JMH 1.37, single machine, JDK 21. Scales 1/10/25: 3 warm-up + 5 measured iterations. Scale 50: 1 warm-up + 3 measured, agreement reference = `streamGraph` (not Jena), `-Xmx54g`. Raw: `bench-results/jmh-*.json`, `minheap-*.csv`; figures: `plots/out/`.
+- Versus Jena load-then-query: Quarser(none) is about 17x faster at scale 1, 19x at 10, 18x at 25, 23x at 50 (Q1). Most of this gap is a leaner reader, not pushdown.
+- Versus the fair contender (stream+graph, same reader): Q1/Q14 2.5-3.2x, Q9 about 2x, Q1-Q14 in one pass only 1.05-1.3x. Ratios are flat across scale (no super-linear gain).
+- Retention: `matched` is near `none` for selective queries (Q1, Q14) but costs more for Q9 and ALL14; `all` is about equal to stream+graph.
+- Minimum heap at scale 25 (ALL14 / Q9): jena 6g/6g, streamGraph 2g/1g, pushNone 1g/512m, pushMatched 2g/512m, pushAll 2g/2g. Probe granularity is coarse (powers of two).
+- Limits: scale 50 has wide error bars (3 iterations, some +-100%); scale 50 not compared with Jena's answer; one machine; materialised data only; flattened JSON-LD only; heap probe is one run per heap size.
+- Reading: the idea holds for few queries per pass (2-3x over a same-reader graph, 2-4x less memory); with 14 queries in one pass the gain nearly vanishes, so the in-parse join and shared patterns are the next lever.
