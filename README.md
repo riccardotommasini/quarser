@@ -6,7 +6,7 @@ This repository is a clean restart of earlier prototypes (a MSc thesis, "Quarser
 
 ## Status
 
-The evaluation harness, the LUBM data pipeline, a streaming JSON-LD triple reader and a first pushdown engine exist: a stock-Jena **baseline** (load, then query) that serves as the correctness oracle and the performance competitor. The pushdown engine evaluates plain SELECT/BGP queries during parsing, with the retention of the parsed graph as a parameter. It matches Jena on all tests; an informal first timing is encouraging but is not a benchmark (see PROGRESS.md). Whether pushdown beats the baseline is the open research question; see PROGRESS.md.
+What exists: a stock-Jena **baseline** (load, then query) that serves as the correctness oracle and the performance competitor; the LUBM data pipeline; a streaming JSON-LD triple reader; and a first **pushdown engine** that evaluates plain SELECT/BGP queries during parsing, with the retention of the parsed graph as a parameter. The engine matches Jena on all tests. An informal first timing is encouraging but is not a benchmark (see PROGRESS.md). Whether pushdown beats the baseline is the open research question; see PROGRESS.md.
 
 ## Build and test
 
