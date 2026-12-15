@@ -27,11 +27,25 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## History
 
+### 2026-12-15 · Quickstart updated for early exit and unique subjects
+
+- `Quickstart` now has eight sections: new 6 (ASK and LIMIT stop the parse: 4 of 13 triples seen; an unbounded query does not stop) and new 7 (`Subjects.UNIQUE_CHECKED` gives the same star result; on a document that describes a subject twice it refuses, while plain `UNIQUE` returns 0 rows where the default engine returns 1); refusals moved to 8. README tour text and output block regenerated from a real run; `QuickstartTest` asserts the new lines.
+- `./mvnw -B test`: passes (surefire reports total 228 tests, 0 failures, 0 errors, 0 skipped; the count may include reports from earlier runs).
+- Limit: the early-exit numbers come from a 13-triple document, so they show the mechanism, not a speedup; measured gains are in the benchmark entries.
+
 ### 2026-12-15 · Idea noted: query-friendly JSON-LD profile
 
 - Maintainer idea: a framing-based JSON-LD profile, possibly becoming a specification, that makes pushdown reads faster. Written up in [docs/PROFILE-IDEA.md](docs/PROFILE-IDEA.md): candidate guarantees, skip structure, spec shape, open questions.
 - Nothing implemented or measured. Grounded only in reading `JsonLdTripleReader` (pending buffer, deferred rdf:type, key cache) and the existing timings in this file. The recalled W3C streaming note is unverified.
 - Next: nested serialiser, then the ablation (see Next steps).
+
+### 2026-12-15 · StreamRDF contenders (ntGraph, ntFilter)
+
+- Added `StreamRdfContender` and the contenders `ntGraph` (RIOT N-Triples parser, checking off, into a graph, then Jena) and `ntFilter` (a `StreamRDF` that keeps only triples matching a query pattern, indexed by predicate, then Jena on the small graph). Both read `dataset.nt` beside the JSON-LD file. No early stop yet.
+- `StreamRdfContenderTest` (2, ran, not skipped): both return Jena's rows for LUBM(1) Q1-Q14; the filter keeps some but not all triples for Q1, Q14 and ALL14.
+- Short JMH (`bench-results/jmh-20261215-180853.json`, plus `jmh-20261215-181314.json` for one cell; LUBM(1) materialised, 1 fork, 2 warm-up + 3 measured iterations of 2 s, wide error bars), ms/op for Q1 / Q9 / Q14 / ALL14: ntGraph 142 / 151 / 144 / 177; ntFilter 103 / 121 / 104 / 166; streamGraph 65 / 73 / 67 / 100; pushMatched 25 / 44 / 28 / 104; pushNone 24 / 33 / 25 / 69.
+- Reading: Jena's N-Triples parser is about twice as slow as our JSON-LD reader into a graph (142 vs 65), so the format is not the source of our speed. The stock prefilter helps (ntFilter is 1.1-1.4x faster than ntGraph) but stays 4x or more behind `pushMatched`, which keeps the same triples. The reader, not the filtering, is the difference.
+- Incident: in the first run `pushMatched` Q1 failed with `ClassNotFoundException: org.quarser.engine.Retention`, and I reran that cell alone. Another process committed to this repository and changed files while I worked (commits e3c2607 and 0a298d7 appeared; my `docs/BENCHMARKS.md` edit was committed inside e3c2607). I did not find out what removed the class file. Treat the first run's numbers as valid for the cells that completed.
 
 ### 2026-12-15 · RDF4J contender and baseline plan
 
@@ -161,3 +175,10 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 - Fetched `https://schema.org/docs/jsonldcontext.jsonld` (210,636 bytes, local copy in `data/ctx/`, provenance in `data/ctx/SOURCE.md`). Analysis: 3,103 entries: `@vocab`, 5 prefixes and 3,027 term definitions that use only `@id`, plus 76 prefix strings. No `@container`, no `@type` coercion in this served version.
 - Executed: `ContextParser.load` parses it in 207 ms (cold, scratch harness) and resolves `name`, `author`, `datePublished`, `url`, `sameAs` and `Person` as expected. So the blocker for the 12 wild-json-ld files with a remote schema.org context is not the context content but that a remote `@context` URL is refused outright. Needed: a registry mapping context URLs (`http://schema.org`, `https://schema.org/`, ...) to local files.
 - Not checked: whether this served version equals what `Jena` resolves for the same URLs (matters for Jena-equal results); the licence of the context file. A change to `ContextParser` is pending and is held back until after the overnight benchmark.
+
+### 2026-12-15 · Note: concurrent activity on the benchmark machine and tree
+
+- Observed at 18:10 local: uncommitted changes in the main tree that this session did not make (`pom.xml` adds RDF4J test dependencies; `Contenders.java` and `PushdownBenchmark.java` modified; new `Rdf4jContender.java` and `docs/PROFILE-IDEA.md`), two JMH result files created at 17:55 (`jmh-20261215-175545.json`) and 18:08 (`jmh-20261215-180853.json`, empty when seen), and a JMH process running at about 276% CPU for `jena|rdf4j|pushStar|pushAll`. The user confirmed more baselines are being built for tonight.
+- Problem 1, timing contamination: the Common Crawl extraction agent ran between about 17:58 and 18:10 (niced, at most 3 workers, plus about 27 GB of downloads), overlapping the run that wrote the 17:55 file. Treat that file's timings as unreliable. Maven builds in the worktree `../quarser-ctx` also ran niced while another JMH process was active.
+- Problem 2, unrecorded tree state: the overnight chain (`scripts/bench/overnight.sh`, waiting for 23:00) compiles whatever the working tree holds at that moment, including those uncommitted changes. Results must record the commit and the uncommitted diff, or the tree must be committed first.
+- Rules from now on: no other work during a timed run; record `uptime`, running Java processes and `git status` at the start of each run; commit (or stash on purpose) before a run; discard timings taken while anything else was active. Not done: adding these checks to `overnight.sh` (it is being waited on by a running shell, so it was not edited).
