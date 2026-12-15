@@ -1,0 +1,10 @@
+{
+  "@context": {
+    "ex": "http://example.org/",
+    "@vocab": "http://example.org/",
+    "name": "ex:name",
+    "age": "ex:age",
+    "city": "ex:city",
+    "knows": {"@id": "ex:knows", "@type": "@id"}
+  }
+}

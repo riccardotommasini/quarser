@@ -160,7 +160,7 @@ public final class JsonLdTripleReader {
                 }
                 case "@context" -> context(top);
                 default -> {
-                    if (key.startsWith("@")) throw unsupported(key);
+                    if (key.startsWith("@")) throw unsupported("keyword " + key + " is not supported");
                     TermDefinition td = keyCache.computeIfAbsent(key, k -> ctx.property(k));
                     if (td == null) p.skipChildren();       // term mapped to null: drop property and values
                     else values(scan, td, vt);

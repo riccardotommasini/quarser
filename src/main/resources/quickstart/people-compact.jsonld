@@ -1,0 +1,8 @@
+{
+  "@graph": [
+    {"@id": "ex:alice", "@type": "Person", "name": "Alice", "knows": ["ex:bob", "ex:carol"]},
+    {"@id": "ex:bob", "@type": "Person", "name": "Bob", "age": 42, "knows": "ex:carol"},
+    {"@id": "ex:carol", "@type": "Person", "name": "Carol", "city": "Lyon"},
+    {"@id": "ex:acme", "@type": "Company", "name": "ACME"}
+  ]
+}

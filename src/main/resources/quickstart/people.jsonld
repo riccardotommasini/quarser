@@ -1,0 +1,22 @@
+{
+  "@graph": [
+    {
+      "@id": "http://example.org/alice", "@type": "http://example.org/Person",
+      "http://example.org/name": "Alice",
+      "http://example.org/knows": [{"@id": "http://example.org/bob"}, {"@id": "http://example.org/carol"}]
+    },
+    {
+      "@id": "http://example.org/bob", "@type": "http://example.org/Person",
+      "http://example.org/name": "Bob", "http://example.org/age": 42,
+      "http://example.org/knows": {"@id": "http://example.org/carol"}
+    },
+    {
+      "@id": "http://example.org/carol", "@type": "http://example.org/Person",
+      "http://example.org/name": "Carol", "http://example.org/city": "Lyon"
+    },
+    {
+      "@id": "http://example.org/acme", "@type": "http://example.org/Company",
+      "http://example.org/name": "ACME"
+    }
+  ]
+}

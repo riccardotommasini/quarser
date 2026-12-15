@@ -23,6 +23,13 @@ A Maven project (JDK 21, Jena 6.3.0, JUnit 5) with the `Engine` contract, a cano
 
 ## History
 
+### 2026-12-15 · Quickstart
+
+- Added `org.quarser.quickstart.Quickstart` (six sections: evaluate while parsing, the three retention modes, several queries in one pass, a compact document with a provided context, agreement with Jena, what is refused), its data under `src/main/resources/quickstart/`, `scripts/quickstart.sh`, and a README section with the tour's real output.
+- API addition: `PushdownEngine.evaluate/evaluateAll` accept an `InputStream`; the `Path` variants delegate to them.
+- The reader's message for an unsupported keyword now names it ("keyword @list is not supported") instead of printing the bare key.
+- `QuickstartTest` runs the tour and asserts its key lines, so it cannot silently go stale. `./mvnw -B verify`: 125 tests, 0 failures, 0 skipped. `ArchitectureTest` lists the `quickstart` package with the same allowance as `tools`.
+
 ### 2026-12-15 · All retention modes tested
 
 - Added `PushdownModesTest` (17 tests): every retention mode (`NONE`, `MATCHED`, `ALL`) against every query set. For each mode and query R equals Jena's. Graph G: `NONE` is empty; `ALL` is isomorphic to Jena's parse; `MATCHED` is sufficient (Jena run on G alone returns R) and, where the data has no blank nodes and no repeated variable, **exactly** the triples matching some pattern, computed independently with Jena's own `Graph.find` on each pattern. Query sets: the 25 small-fixture queries singly and all together in one pass; LUBM Q1–Q14 singly and all 14 in one pass; five queries on a compact document with a provided context. Also: `MATCHED` of the 14 queries together equals the union of `MATCHED` of each; for Q1, Q9, Q14 the graph sizes order as `NONE` (0) < `MATCHED` < `ALL`.

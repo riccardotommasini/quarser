@@ -55,6 +55,17 @@ public final class PushdownEngine implements Engine {
     }
 
     public MultiOutput evaluateAll(Path jsonLdFile, List<Query> queries) throws IOException {
+        try (InputStream in = Files.newInputStream(jsonLdFile)) { return evaluateAll(in, queries); }
+    }
+
+    /** Evaluate from a stream (not closed by this method). */
+    public Output evaluate(InputStream jsonLdStream, Query query) throws IOException {
+        MultiOutput m = evaluateAll(jsonLdStream, List.of(query));
+        return new Output(m.graph(), m.results().get(0));
+    }
+
+    /** Evaluate several queries over a stream in one pass (the stream is not closed by this method). */
+    public MultiOutput evaluateAll(InputStream jsonLdStream, List<Query> queries) throws IOException {
         List<QueryCompiler.Compiled> compiled = new ArrayList<>();
         List<List<PatternMatcher>> perQuery = new ArrayList<>();
         List<PatternMatcher> all = new ArrayList<>();
@@ -73,9 +84,7 @@ public final class PushdownEngine implements Engine {
                 ? (s, p, o) -> { graph.add(Triple.create(s, p, o)); router.triple(s, p, o); }
                 : router;
 
-        try (InputStream in = Files.newInputStream(jsonLdFile)) {
-            JsonLdTripleReader.read(in, context, sink);
-        }
+        JsonLdTripleReader.read(jsonLdStream, context, sink);
 
         List<Result> results = new ArrayList<>();
         for (int i = 0; i < compiled.size(); i++) {
