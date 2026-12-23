@@ -42,6 +42,26 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 - Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
 - Nothing was run after the removal.
 
+### 2026-12-23 · Profile, streaming profile, filter baselines (laptop, protocol)
+
+- Profile of `quarser-skip` at scale 10 (macOS `sample`, 10 S2 passes, ~2,250 samples by top of stack): `JsonLdExpansionConverter::convert_event` 27 percent, JSON tokenising (`parse_next`, `apply_new_token`, `from_utf8`) about 26 percent, pushes on the 176-byte `JsonLdExpansionState` stack 12 percent, `to_owned_event` and event-buffer pushes 10 percent, malloc and free about 8 percent. The last two come from the default profile, which buffers every object as owned events to find a late `@context` ("even if it's at the end"), which is also where the memory goes.
+- Change: use the streaming profile (it follows from the user's assumption that `@context` and `@type` come first), plus `JsonLdParser::with_late_type()` in the vendored crate: in the streaming profile `@type` may follow other keys when the active context defines no terms at all (then no type-scoped context can exist and a late `@type` expands exactly like an early one). Needed because WatDiv's expanded files put `@type` last, after the properties; the stock streaming profile rejects them. This relaxation is only safe for context-free input (the WatDiv form); anything else keeps the strict rule. New variants `quarser-push-stream`, `quarser-skip-stream`.
+- Step 3 variants: `baseline-filter-store` (crate parser, keep only quads matching a pattern, Oxigraph answers) and `baseline-filter-store-skip-stream` (same filter on the parser of `quarser-skip-stream`). Gate: AGREE on both scales for the four new variants (rows only for skipping variants, the parsed count differs by design).
+- Run (laptop M4 Max, load1 1.4 to 10 (others' processes), 30 reps, fresh processes, 2,160 runs, 0 errors; `results/laptop-step3-s001.csv`, `-s010.csv`), median ms and peak RSS, scale 10 (scale 1 in brackets for S2):
+
+  | variant | S2 | C3 (47k rows) | memory S2 |
+  | --- | --- | --- | --- |
+  | `baseline-jsonld-store` | 1635 (140) | 2855 | 1140 MB |
+  | `baseline-filter-store` | 987 (100) | 2224 | 879 MB |
+  | `control-push-crate` / `quarser-push` | 988 (100) | 1180 | 878 MB |
+  | `quarser-skip` | 517 (56) | 902 | 269 MB |
+  | `quarser-push-stream` | 559 (60) | 752 | 13 MB |
+  | `quarser-skip-stream` | 240 (29) | 571 | 13 MB |
+  | `baseline-filter-store-skip-stream` | 245 (30) | 1631 | 13 MB |
+
+- Reading: on selective queries parse is everything, so how the matches are joined does not show (`baseline-filter-store` equals `control-push-crate`, `baseline-filter-store-skip-stream` equals `quarser-skip-stream`); filtering alone saves 1.65 times over loading everything. The Rust hash join matters when many triples match: C3 `quarser-skip-stream` 571 ms against 1631 ms for the same parse into Oxigraph (2.9 times), and the whole scale 1 set (ALL, 26 queries one after the other) 1.42 s against 4.13 s (2.9 times) and 3.81 s for `baseline-jsonld-store` (2.7 times). Streaming alone is 1.8 times faster than the default profile for push (559 against 988 ms) and cuts memory from 880 MB to 13 MB; skipping adds another 2.3 times. `quarser-skip-stream` is 6.8 times faster than `baseline-jsonld-store` at scale 10 (4.8 at scale 1) with 88 times less memory. It is 1.6 times above the tokenising floor (151 ms), down from 3.3.
+- Limits: WatDiv only, context-free, and the late-`@type` rule is exactly what this form needs; laptop numbers under load; the VM protocol run with the new variants is not done yet (needs the user's go-ahead). Not done: ASK and LIMIT early exit, WatDiv 100, other data (the refusals and the empty-context rule will matter there), Java comparison, positional map and cache.
+
 ### 2026-12-23 · Results viewer for the Rust runs
 
 - The Quarser viewer (`~/quarser/scripts/viz/app.py`) loads against our folder but shows nothing from it: it charts JMH JSON and heap CSVs and only lists logs in its run-status tab. Decision (user, option B): a separate page, `scripts/viz/rust_app.py`, in the same palette idea (Quarser blues, baselines warm, control blue-grey, floors red); Quarser's viewer is not modified. Tabs: Compare (bars with min to max whiskers, speed-up table against a chosen variant), Pipeline floors, Memory, Break-even (a model from medians: store pays load once, pushdown re-reads per query), Numbers (CSV download), Running now.

@@ -15,7 +15,8 @@ RES = Path(os.environ.get("QRUSTER_RESULTS") or next((p for p in (ROOT / "bench-
 st_.set_page_config(page_title="Quarser in Rust: results", layout="wide")
 st_.markdown("<style>.block-container{max-width:1250px;padding-top:2rem}</style>", unsafe_allow_html=True)
 
-COLOR = {"quarser-skip": "#0b5cad", "quarser-push": "#3b8bd9", "control-push-crate": "#9fb3c8",
+COLOR = {"quarser-skip-stream": "#073b73", "quarser-skip": "#0b5cad", "quarser-push-stream": "#3b8bd9", "quarser-push": "#7fb2e8", "control-push-crate": "#9fb3c8",
+         "baseline-filter-store-skip-stream": "#a0612a", "baseline-filter-store": "#c68642",
          "baseline-jsonld-store": "#8a8a8a", "baseline-jsonld-bulk": "#b5b5b5", "baseline-nt-store": "#e08a1e", "baseline-nt-bulk": "#f0c27b",
          "baseline-parse-only": "#c0392b", "baseline-expand-only": "#d98880", "baseline-tokenise-only": "#e6b0aa", "baseline-read-only": "#f2d7d5"}
 ORDER = list(COLOR)
@@ -129,7 +130,7 @@ with tab_b:
               "a pushdown variant re-reads the file for every query.")
     ks = list(range(1, 51))
     rows = []
-    for v in ["baseline-jsonld-store", "baseline-nt-store", "quarser-push", "quarser-skip"]:
+    for v in ["baseline-jsonld-store", "baseline-nt-store", "quarser-push", "quarser-skip", "quarser-skip-stream"]:
         s_ = a[(a.scale == sc) & (a.variant == v) & a.workload.isin(["S2", "L2", "F3"])]
         if s_.empty: continue
         wall, qms = s_.ms.median(), s_.qms.median()
@@ -140,7 +141,7 @@ with tab_b:
         st_.altair_chart(alt.Chart(b).mark_line().encode(x=alt.X("k:Q", title="queries per file"), y=alt.Y("total:Q", title="total ms"),
                          color=alt.Color("variant:N", scale=alt.Scale(domain=ORDER, range=[COLOR[v] for v in ORDER]), legend=alt.Legend(title=None, orient="bottom"))).properties(width=900, height=300), width="content")
         cross = {}
-        for v in ["quarser-push", "quarser-skip"]:
+        for v in ["quarser-push", "quarser-skip", "quarser-skip-stream"]:
             for ref in ["baseline-jsonld-store", "baseline-nt-store"]:
                 x_ = b[(b.variant == v)].set_index("k").total; y_ = b[(b.variant == ref)].set_index("k").total
                 if len(x_) and len(y_):
