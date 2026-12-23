@@ -42,6 +42,12 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 - Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
 - Nothing was run after the removal.
 
+### 2026-12-23 · Results viewer for the Rust runs
+
+- The Quarser viewer (`~/quarser/scripts/viz/app.py`) loads against our folder but shows nothing from it: it charts JMH JSON and heap CSVs and only lists logs in its run-status tab. Decision (user, option B): a separate page, `scripts/viz/rust_app.py`, in the same palette idea (Quarser blues, baselines warm, control blue-grey, floors red); Quarser's viewer is not modified. Tabs: Compare (bars with min to max whiskers, speed-up table against a chosen variant), Pipeline floors, Memory, Break-even (a model from medians: store pays load once, pushdown re-reads per query), Numbers (CSV download), Running now.
+- Checked with Streamlit's `AppTest` on the VM (no exceptions, tables filled), not looked at in a browser. Served on the VM at 127.0.0.1:8502 in tmux `viz-rust` (`ssh -L 8502:127.0.0.1:8502 ...`).
+- Break-even from the VM medians (selective queries, scale 10): the store variants win from 2 queries per file against `quarser-push` and from 3 against `quarser-skip` (2 against `baseline-nt-store`). So single-query use is where pushdown wins; repeated queries need the positional map and cache.
+
 ### 2026-12-23 · VM timings, steps 1, 2.1 and 2.2 (`results/vm377/`)
 
 - Run: `scripts/vm/run.sh` on `fama-384-24-512` (AMD EPYC 7443, 4 cores, 377 GB, Linux 6.8, Rust 1.100.1), tag `rust377`, project revision c32477c plus uncommitted skip work (the skip commit is `quarser-skip: property filter...`). Gate AGREE for 6 variants on both scales before any timing. 30 reps, fresh process each, warm cache, wall time from the driver clock, `/usr/bin/time -v` for RSS. 2,130 runs, 0 errors, load1 1.0 to 1.2 (our own run). Spread is wide (VM is virtualised and about 3 times slower than the M4 Max), medians below; ratios above 1.2 only.

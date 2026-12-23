@@ -12,6 +12,7 @@ Status and next steps: [PROGRESS.md](PROGRESS.md). Earlier attempts, removed: [P
 | `queries/watdiv/s001`, `s010` | frozen WatDiv queries with `manifest.tsv` (template, candidate, rows) |
 | `scripts/agree.sh` | correctness gate: JSON-LD path equals the N-Triples oracle on every frozen query |
 | `scripts/coldrun.py`, `step1.sh`, `summarise.py` | cold-start timing (fresh process, 30 repetitions as outer loop), and its summary |
+| `scripts/viz/rust_app.py` | Streamlit viewer for these results in the look of the Quarser viewer (tabs: Compare, Pipeline floors, Memory, Break-even, Numbers, Running now); `QRUSTER_RESULTS=<folder> streamlit run scripts/viz/rust_app.py` (a folder with `step-*.csv`, e.g. `results/vm377`); needs streamlit, pandas, altair (not in `.venv`; the VM's `~/venv-viz` has them) |
 | `results/` | `step1-s001.csv`, `step1-s010.csv`, `step1-summary.txt`; the first attempt's `results-quick.csv` and `RESULTS.md` are old and indicative only |
 | `env.sh`, `.toolchain/`, `.venv/` | isolated Rust 1.100.1 (the Oxigraph crates need 1.87; Homebrew has 1.85) and DuckDB; regenerable |
 
