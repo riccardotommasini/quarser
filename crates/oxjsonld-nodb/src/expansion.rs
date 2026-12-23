@@ -249,6 +249,9 @@ pub struct JsonLdExpansionConverter {
     root_context: Arc<JsonLdContext>,
     /// nodb: expanded IRIs of the properties to keep (None = keep all)
     wanted: Option<Arc<HashSet<String>>>,
+    /// nodb: in the streaming profile accept `@type` after other keys when the active context defines no term at all
+    /// (so no type-scoped context can exist and the late `@type` expands exactly as an early one would)
+    late_type: bool,
 }
 
 #[expect(clippy::expect_used)]
@@ -283,11 +286,17 @@ impl JsonLdExpansionConverter {
             },
             root_context,
             wanted: None,
+            late_type: false,
         }
     }
 
     pub fn with_property_filter(mut self, wanted: Option<Arc<HashSet<String>>>) -> Self {
         self.wanted = wanted;
+        self
+    }
+
+    pub fn with_late_type(mut self, late_type: bool) -> Self {
+        self.late_type = late_type;
         self
     }
 
@@ -1002,7 +1011,7 @@ impl JsonLdExpansionConverter {
                                 self.state.push(JsonLdExpansionState::Index);
                             }
                             "@type" => {
-                                if seen_id && !self.lenient {
+                                if seen_id && !self.lenient && !(self.late_type && active_context.term_definitions.is_empty()) {
                                     errors.push(JsonLdSyntaxError::msg_and_code(
                                         "@type must be the first key of an object or right after @context",
                                         JsonLdErrorCode::InvalidStreamingKeyOrder,
@@ -1497,7 +1506,7 @@ impl JsonLdExpansionConverter {
                                         .push(JsonLdExpansionState::Skip { is_array: false });
                                 }
                                 "@type" => {
-                                    if self.streaming || nesting == 0 {
+                                    if (self.streaming || nesting == 0) && !(self.late_type && active_context.term_definitions.is_empty()) {
                                         errors.push(JsonLdSyntaxError::msg_and_code(
                                             "@type must be the first key of an object or right after @context",
                                             JsonLdErrorCode::InvalidStreamingKeyOrder,
@@ -1875,7 +1884,7 @@ impl JsonLdExpansionConverter {
                                     }
                                 }
                                 "@type" => {
-                                    if !self.lenient {
+                                    if !self.lenient && !(self.late_type && active_context.term_definitions.is_empty()) {
                                         errors.push(JsonLdSyntaxError::msg_and_code(
                                             "@type must be the first key of an object or right after @context",
                                             JsonLdErrorCode::InvalidStreamingKeyOrder,

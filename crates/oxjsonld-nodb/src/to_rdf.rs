@@ -67,6 +67,7 @@ pub struct JsonLdParser {
     base: Option<Iri<String>>,
     /// nodb: expanded IRIs of the properties to keep; every other property is skipped (see `with_property_filter`)
     wanted: Option<std::sync::Arc<std::collections::HashSet<String>>>,
+    late_type: bool,
 }
 
 impl JsonLdParser {
@@ -83,6 +84,13 @@ impl JsonLdParser {
     /// instead of silently dropping them. Properties with a container mapping, `@json` type or reverse are never skipped.
     pub fn with_property_filter(mut self, properties: impl IntoIterator<Item = String>) -> Self {
         self.wanted = Some(std::sync::Arc::new(properties.into_iter().collect()));
+        self
+    }
+
+    /// nodb, not part of upstream: with the streaming profile, accept `@type` after other keys of an object (for example after
+    /// `@id`) when the active context defines no terms, where a late `@type` expands exactly as an early one.
+    pub fn with_late_type(mut self) -> Self {
+        self.late_type = true;
         self
     }
 
@@ -320,7 +328,8 @@ impl JsonLdParser {
                 self.lenient,
                 self.processing_mode,
             )
-            .with_property_filter(self.wanted),
+            .with_property_filter(self.wanted)
+            .with_late_type(self.late_type),
             expended_events: Vec::new(),
             to_rdf: JsonLdToRdfConverter {
                 state: vec![JsonLdToRdfState::Graph(Some(GraphName::DefaultGraph))],
