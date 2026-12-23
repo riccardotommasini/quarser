@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Cold-start timing, Java-protocol style: repetitions are the OUTER loop, each measurement is a fresh process
+(`/usr/bin/time -l`), wall time and peak RSS come from outside, in-process phase times from the bench line.
+usage: coldrun.py SCALE(001|010) REPS OUT.csv [VARIANT ...] [--workloads S2,L2,...]
+Workloads are single frozen queries (the first of a template), or ALL (every frozen query of the scale).
+Header comments record machine, load average and settings. A failed run keeps its row with an error text."""
+import csv, os, platform, re, subprocess, sys, time
+here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+Q = os.environ.get("QUARSER", os.path.expanduser("~/_Code/quarser"))
+args = sys.argv[1:]
+scale, reps, out = args[0], int(args[1]), args[2]
+rest = args[3:]
+workloads = ["S2", "L2", "F3", "C3", "ALL"]
+if "--workloads" in rest:
+    i = rest.index("--workloads"); workloads = rest[i + 1].split(","); rest = rest[:i] + rest[i + 2:]
+variants = rest or ["parse-only", "jsonld-store", "nt-store", "jsonld-bulk", "nt-bulk"]
+d = f"{Q}/data/watdiv/scale_{scale}/jsonld"
+qdir = f"{here}/queries/watdiv/s{scale}"
+files = sorted(f for f in os.listdir(qdir) if f.endswith(".sparql"))
+def first(t): return [f"{qdir}/{f}" for f in files if f.startswith(t + "-")][:1]
+wl = {w: (sorted(f"{qdir}/{f}" for f in files) if w == "ALL" else first(w)) for w in workloads}
+wl = {w: q for w, q in wl.items() if q}
+bench = f"{here}/target/release/bench"
+def data(v): return f"{d}/dataset_docorder.nt" if v.startswith("nt") else f"{d}/dataset_flattened.jsonld"
+def load1(): return os.getloadavg()[0]
+cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip()
+with open(out, "w", newline="") as fh:
+    fh.write(f"# machine: {platform.node()} {cpu}; {platform.platform()}; reps={reps}; scale={scale}; build: release, lto\n")
+    fh.write(f"# file cache: warm (the data file is read once before the first repetition); load average at start: {load1():.2f}\n")
+    w = csv.writer(fh)
+    w.writerow(["scale", "rep", "variant", "workload", "queries", "wall_s", "user_s", "sys_s", "max_rss_mb", "triples", "parse_ms", "load_ms", "query_ms", "rows", "inproc_ms", "load1", "error"])
+    for v in variants:
+        subprocess.run(["cat", data(v)], stdout=subprocess.DEVNULL)   # warm the file cache
+    for rep in range(reps):
+        for v in variants:
+            for name, qs in wl.items():
+                if v == "parse-only" and name != list(wl)[0]: continue   # no queries: one workload is enough
+                cmd = ["/usr/bin/time", "-l", bench, v, data(v)] + ([] if v == "parse-only" else qs)
+                l1 = load1(); t = time.perf_counter()
+                p = subprocess.run(cmd, capture_output=True, text=True)
+                wall = time.perf_counter() - t
+                err = "" if p.returncode == 0 else f"exit {p.returncode}: {p.stderr.strip().splitlines()[-1][:80] if p.stderr.strip() else ''}"
+                m = re.search(r"([\d.]+)\s+real\s+([\d.]+)\s+user\s+([\d.]+)\s+sys", p.stderr)
+                rss = re.search(r"(\d+)\s+maximum resident set size", p.stderr)
+                line = p.stdout.strip().splitlines()[-1].split(",") if p.stdout.strip() else [""] * 7
+                line += [""] * (7 - len(line))
+                w.writerow([scale, rep, v, "none" if v == "parse-only" else name, 0 if v == "parse-only" else len(qs),
+                            m.group(1) if m else f"{wall:.3f}", m.group(2) if m else "", m.group(3) if m else "",
+                            f"{int(rss.group(1)) / 1048576:.1f}" if rss else "", *line[1:7], f"{l1:.2f}", err])
+                fh.flush()

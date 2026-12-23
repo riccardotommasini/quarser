@@ -1,0 +1,160 @@
+//! Step 1 driver: how long do off-the-shelf libraries take to answer a query over a JSON-LD (or N-Triples) file?
+//! One process per run (wall time and peak RSS are measured from outside); phase timers go to stdout as one CSV line.
+//!
+//! usage: bench VARIANT DATA [--rows] [Q.sparql ...]
+//!   VARIANT: parse-only | jsonld-store | nt-store (sequential inserts) | jsonld-bulk | nt-bulk (Oxigraph's bulk loader)
+//!   --rows : print the sorted, rendered solutions of each query instead of the timing line (the correctness check)
+
+use oxigraph::io::RdfFormat;
+use oxigraph::sparql::QueryResults;
+use oxigraph::store::Store;
+use oxjsonld::JsonLdParser;
+use std::fs::File;
+use std::io::BufReader;
+use std::time::Instant;
+
+fn ms(t: Instant) -> f64 { t.elapsed().as_secs_f64() * 1000.0 }
+
+fn render(v: &Option<oxrdf::Term>) -> String {
+    match v {
+        None => String::new(),
+        Some(oxrdf::Term::BlankNode(_)) => "_:b".to_string(),
+        Some(t) => t.to_string(),
+    }
+}
+
+/// Run a query to the end; returns the number of solutions (ASK: 0 or 1) and, if asked, the sorted rendered rows.
+#[allow(deprecated)]
+fn run_query(store: &Store, text: &str, rows: bool) -> Result<(usize, Vec<String>), String> {
+    match store.query(text).map_err(|e| e.to_string())? {
+        QueryResults::Solutions(it) => {
+            let (mut n, mut out) = (0usize, Vec::new());
+            for s in it {
+                let s = s.map_err(|e| e.to_string())?;
+                n += 1;
+                if rows { out.push(s.values().iter().map(render).collect::<Vec<_>>().join("\t")); }
+            }
+            out.sort();
+            Ok((n, out))
+        }
+        QueryResults::Boolean(b) => Ok((b as usize, if rows { vec![b.to_string()] } else { vec![] })),
+        QueryResults::Graph(_) => Err("CONSTRUCT/DESCRIBE not supported".into()),
+    }
+}
+
+/// Number of solutions, counting stops at cap+1 (the result is then "too big").
+#[allow(deprecated)]
+fn count_capped(store: &Store, text: &str, cap: usize) -> Result<usize, String> {
+    match store.query(text).map_err(|e| e.to_string())? {
+        QueryResults::Solutions(it) => {
+            let mut n = 0;
+            for s in it { s.map_err(|e| e.to_string())?; n += 1; if n > cap { break; } }
+            Ok(n)
+        }
+        QueryResults::Boolean(b) => Ok(b as usize),
+        QueryResults::Graph(_) => Err("graph".into()),
+    }
+}
+
+/// `bench select DATA.nt CANDIDATES_DIR OUTDIR [MAX_PER_TEMPLATE] [ROW_CAP]`: load the N-Triples file once, run every candidate query
+/// (`CANDIDATES_DIR/<template>/<nnn>.sparql`, in name order) and freeze the first MAX (default 3) non-empty ones per
+/// template (skipping duplicate query texts and queries with more than ROW_CAP rows, default 100000) into OUTDIR as `<template>-<nnn>.sparql`, with `manifest.tsv` (template, candidate, rows, file).
+#[allow(deprecated)]
+fn select(data: &str, cands: &str, out: &str, max: usize, row_cap: usize) {
+    let s = Store::new().expect("store");
+    s.load_from_reader(RdfFormat::NTriples, BufReader::new(File::open(data).expect("open data"))).expect("load");
+    std::fs::create_dir_all(out).expect("outdir");
+    let mut templates: Vec<_> = std::fs::read_dir(cands).expect("candidates").map(|e| e.unwrap().path()).filter(|p| p.is_dir()).collect();
+    templates.sort();
+    let mut seen = std::collections::HashSet::new();
+    let mut manifest = String::from("template\tcandidate\trows\tfile\n");
+    for t in templates {
+        let name = t.file_name().unwrap().to_string_lossy().to_string();
+        let mut files: Vec<_> = std::fs::read_dir(&t).unwrap().map(|e| e.unwrap().path()).collect();
+        files.sort();
+        let (mut kept, mut empty, mut failed, mut big, mut dup) = (0, 0, 0, 0, 0);
+        for f in files {
+            if kept >= max { break; }
+            let text = std::fs::read_to_string(&f).unwrap();
+            if !seen.insert(text.split_whitespace().collect::<Vec<_>>().join(" ")) { dup += 1; continue; }
+            match count_capped(&s, &text, row_cap) {
+                Ok(0) => empty += 1,
+                Ok(n) if n > row_cap => big += 1,
+                Ok(n) => {
+                    let cand = f.file_stem().unwrap().to_string_lossy().to_string();
+                    let file = format!("{name}-{cand}.sparql");
+                    std::fs::write(format!("{out}/{file}"), &text).unwrap();
+                    manifest.push_str(&format!("{name}\t{cand}\t{n}\t{file}\n"));
+                    kept += 1;
+                }
+                Err(_) => failed += 1,
+            }
+        }
+        eprintln!("{name}: kept {kept}, empty {empty}, too big {big}, duplicate {dup}, failed {failed}");
+    }
+    std::fs::write(format!("{out}/manifest.tsv"), manifest).unwrap();
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().map(String::as_str) == Some("select") {
+        select(&args[1], &args[2], &args[3], args.get(4).map_or(3, |m| m.parse().unwrap()), args.get(5).map_or(100_000, |m| m.parse().unwrap()));
+        return;
+    }
+    let rows = args.iter().any(|a| a == "--rows");
+    let args: Vec<&String> = args.iter().filter(|a| *a != "--rows").collect();
+    if args.len() < 2 { eprintln!("usage: bench VARIANT DATA [--rows] [Q.sparql ...]"); std::process::exit(2); }
+    let (variant, data, queries) = (args[0].as_str(), args[1].as_str(), &args[2..]);
+    let t0 = Instant::now();
+    let open = || BufReader::with_capacity(1 << 20, File::open(data).expect("open data"));
+
+    let (mut triples, mut parse_ms, mut load_ms) = (0u64, f64::NAN, f64::NAN);
+    let mut store = None;
+    match variant {
+        "parse-only" => {
+            let t = Instant::now();
+            for q in JsonLdParser::new().for_reader(open()) { q.expect("parse"); triples += 1; }
+            parse_ms = ms(t);
+        }
+        "jsonld-store" | "nt-store" | "jsonld-bulk" | "nt-bulk" => {
+            #[allow(unused_mut)]
+            let mut s = Store::new().expect("store");
+            let format = if variant.starts_with("nt") { RdfFormat::NTriples } else { RdfFormat::JsonLd { profile: Default::default() } };
+            let t = Instant::now();
+            if variant.ends_with("-bulk") {
+                // Oxigraph's bulk loader (may use several threads); committed at the end
+                let mut l = s.bulk_loader();
+                l.load_from_reader(format, open()).expect("load");
+                l.commit().expect("commit");
+            } else {
+                s.load_from_reader(format, open()).expect("load"); // sequential inserts, the documented simple path
+            }
+            load_ms = ms(t);
+            triples = s.len().expect("len") as u64;
+            store = Some(s);
+        }
+        v => { eprintln!("unknown variant {v}"); std::process::exit(2); }
+    }
+
+    if rows { println!("# triples {triples}"); }
+    let mut query_ms = Vec::new();
+    let mut counts = Vec::new();
+    if let Some(s) = &store {
+        for q in queries {
+            let text = std::fs::read_to_string(q).expect("read query");
+            let t = Instant::now();
+            match run_query(s, &text, rows) {
+                Ok((n, r)) => {
+                    if rows { println!("# {q} {n}"); for l in r { println!("{l}"); } }
+                    counts.push(n.to_string());
+                }
+                Err(e) => { eprintln!("query error {q}: {e}"); counts.push("error".into()); }
+            }
+            query_ms.push(format!("{:.2}", ms(t)));
+        }
+    }
+    if !rows {
+        // variant, triples (parsed or stored), parse_ms, load_ms, query_ms per query, rows per query, total in-process ms
+        println!("{variant},{triples},{parse_ms:.2},{load_ms:.2},{},{},{:.2}", query_ms.join(";"), counts.join(";"), ms(t0));
+    }
+}

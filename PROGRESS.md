@@ -1,0 +1,60 @@
+# Progress
+
+## Current state
+
+New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c47f-44c0-acfe-ec72cbcbdc97.md`; idea: NoDB, SIGMOD 2012, applied to RDF, first on JSON-LD). **Step 1 is done**: a driver (`crates/bench`) measures stock `oxjsonld` + Oxigraph on WatDiv 1 and 10, with a correctness gate and 30-repetition cold-start timings. Steps 2 and 3 (vendor and hook `oxjsonld`; our parser with their engine) have not started. Results: [results/step1-summary.txt](results/step1-summary.txt) and the entry below. The earlier attempts are described in [POSTMORTEM.md](POSTMORTEM.md).
+
+## Next steps
+
+- [ ] Step 2.1: vendor `oxjsonld 0.2.8` as `crates/oxjsonld-nodb` (import commit first, then our changes), compile the BGP with `spargebra`, feed matchers from the event stream at node close. Success: the `scripts/agree.sh` gate passes on both scales with no store built.
+- [ ] Step 2.2: selective tokenizing (skip values of predicates the query does not name). Success: gate passes; parse time below the 93 ms (scale 1) and 988 ms (scale 10) `parse-only` floor, or a stated reason why not.
+- [ ] Step 3: the matrix of parser × evaluation (filter-then-Oxigraph baseline).
+- [ ] Re-run the step 1 timings on a quiet machine (load average was 3 to 17) and with wall time from the driver's own clock (`/usr/bin/time` reports 10 ms steps).
+
+## Blockers and open decisions
+
+- Nothing is committed: `git init` was run in this folder (local, no remote), no commit was made. Say when to commit; the plan wants an untouched import commit of `oxjsonld` before our changes.
+- Bag versus set semantics (Oxigraph is a set) is to be decided in step 2; step 1 found no difference on these files (triple counts of the JSON-LD and N-Triples loads are equal, 103,521 and 1,092,305).
+
+## History
+
+### 2026-12-16 · Baseline and first implementation
+
+- New project; Quarser repository read only (data, queries, docs). Nothing committed; no Git repository here.
+- Homebrew Rust 1.85 cannot build the current Oxigraph crates (need 1.87); installed an isolated rustup (1.100.1) in `.toolchain/` with the user's approval. DuckDB 2.0.1 in `.venv/`; hyperfine 2.0.0 installed with Homebrew.
+- Implemented `src/` and `scripts/`. Verified: all variants equal the oracle on scales 001 and 010; scale 025 `rs-pushdown` gives 472,750 rows with Q9 = 6,777. No blank nodes in any `.nt` (grep).
+- Found: Streaming profile rejects the provided files (`@type` not first); works on `@type`-first copies (peak RSS at scale 25 ALL14 4.9 GB to 1.7 GB). Default profile buffers the document.
+- Quick benchmark pass ran with load average 4–12, so timings are indicative only. Full protocol not run; scale 050 not run.
+
+### 2026-12-22 · Rust spike, step 1: the reader
+
+- Decisions with the user: the crate lives here (`rust/quarser-rs/`), not in the Quarser tree; start with the reader. Quarser (`~/_Code/quarser`) was read only; its dirty files were not touched. The Java sources are compiled into `.java-build/` by `scripts/build_java_oracle.sh` (JDK 21, Jena 6.3.0 from the Quarser `target/cp.txt`, `quickstart/` excluded).
+- Written (about 1,700 lines of Rust, no dependencies): `json.rs` (validating pull tokenizer, zero-copy strings), `context.rs` (port of `ContextParser`, `JsonLdContext`, `ContextRegistry`), `reader.rs` (port of `JsonLdTripleReader` and `ContextPrescan`), `literal.rs`, `iri.rs`, `node.rs`. Exporters in `tools/java/org/quarser/spike/` (`TriplesDump`, `IriCorpus`) print the Java reader's triples as `Result.render` does.
+- Ran (all against the Java reader as oracle, sorted triple multisets and refusal reasons): 9 fixture cases agree; 192 hand-made edge cases (every refusal in SUBSET.md, numbers, escapes, language tags, relative IRIs, ill-formed IRIs, context features), without and with a provided context, agree except two where Java crashes (ClassCastException or NPE on a malformed context) and Rust refuses cleanly; 4,500 Common Crawl documents (150 per dataset, schema.org registry, page IRI as base): 3,393 identical, 1,107 refused by both for the same reason, 0 differ; 22,000 random mutants of those documents (four seeds) plus 12,000 more in the final `difftest_reader.sh` run: all agree or are refused for the same reason, except one where Java crashes on a malformed context and Rust refuses; the IriCheckTest-style corpus of 2,420,021 strings: 0 differ. `cargo test`: 10 tests pass.
+- Found while testing, all matched to Java: Jena renders datatypes as `xsd:`, `rdf:`, `rdfs:`, `owl:`, `dc:` shortforms and escapes only `\" \\ \n \t \r \f` and U+FFFD in lexical forms; it canonicalises language tags (`EN-us` gives `en-US`); `Double.toString` writes two digits (`4.9E-324`, Rust's shortest is `5E-324`); Jackson skips a BOM; an empty document is a refusal in Java.
+- Known differences, deliberate: a lone UTF-16 surrogate escape (`"\ud800"`) becomes U+FFFD in Rust (Java keeps it; it cannot be an `&str`); JSON syntax errors give different messages (both are errors, not refusals); the input is read whole and checked as UTF-8 first (a streaming reader would bound memory, not done).
+- Not run: query side, any timing, LUBM/WatDiv corpora, Common Crawl beyond the 150-per-dataset sample (556,431 manifest rows exist). The Java side was only run as an oracle, never timed.
+
+### 2026-12-22 · Restart: code removed, postmortem written
+
+- At the user's request ("start over"), wrote [POSTMORTEM.md](POSTMORTEM.md) and removed `src/`, `Cargo.toml`, `Cargo.lock`, `target/`, `rust/`, `tools/`, `scripts/` and `.java-build/`. Kept the brief, README, PROGRESS, RESULTS, `results/`, `.github/`, `env.sh`, `.toolchain/` and `.venv/`. No Git history existed, so the deletion cannot be undone.
+- Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
+- Nothing was run after the removal.
+
+### 2026-12-22 · Step 1: off-the-shelf Rust libraries on WatDiv 1 and 10
+
+- Built `crates/bench` (oxjsonld 0.2.8, oxigraph 0.5.14 without RocksDB, oxttl 0.2.6, oxrdf 0.3.6; isolated Rust 1.100.1 from `env.sh`, because all of them need 1.87). Variants: `parse-only` (oxjsonld into a counter), `jsonld-store` and `nt-store` (sequential inserts into the in-memory store), `jsonld-bulk` and `nt-bulk` (Oxigraph's bulk loader, committed). `bench select` freezes queries; `scripts/agree.sh` is the correctness gate; `scripts/coldrun.py` is the timing driver; `scripts/summarise.py` the summary.
+- Queries: first 3 non-empty candidates per template at each scale from `data/watdiv/candidates` (read only), after the oracle (Oxigraph over `dataset_docorder.nt`) ran them; skipped duplicates (the `IL-3-*` templates have no constants, so all 100 candidates are the same text) and queries with more than 100,000 rows. Frozen in `queries/watdiv/s001` (26 queries) and `s010` (93), with `manifest.tsv`. A first version without the caps froze queries of up to 18 million rows and was thrown away before anything was timed. Java's selection kept 9 templates at scale 1 by a different rule; not compared further.
+- **Gate (run before any timing):** on both scales every frozen query gives the same sorted rows from the JSON-LD path as from the N-Triples oracle (26 and 93 queries), and the triple counts agree (103,521 and 1,092,305). Both loaders (sequential and bulk) pass.
+- **Timings:** 30 repetitions as the outer loop, a fresh process per measurement (`/usr/bin/time -l`), release build with LTO, Apple M4 Max laptop, file cache warm, 1,140 runs, 0 errors. Single-query workloads: `S2`, `L2`, `F3`, `C3` (the first frozen query of each template); scale 1 also `ALL` (all 26). Scale 10 has no `ALL` (93 queries per run would take hours, and it is not the cold-start regime). Medians (ranges in `results/step1-s0*.csv` and the summary file), selective query:
+
+  | scale | variant | wall | peak RSS | load (parse and insert) | parse only |
+  |---|---|---|---|---|---|
+  | 1 (13 MB, 103,521 triples) | `jsonld-store` | 140 ms | 123 MB | 129 ms | 93 ms (`parse-only`, 94 MB) |
+  | 1 | `nt-store` | 100 ms | 49 MB | 89 ms | |
+  | 10 (140 MB, 1.09M triples) | `jsonld-store` | 1.75 s | 1.19 GB | 1.55 s | 0.99 s (`parse-only`, 0.81 GB) |
+  | 10 | `nt-store` | 1.36 s | 0.44 GB | 1.17 s | |
+
+  `jsonld-bulk` and `nt-bulk` are within noise of the sequential loaders in time (the in-memory store gains little) and use more memory (1.40 GB and 0.78 GB at scale 10). For a selective query the query itself takes 0.1 to 0.4 ms; `C3` adds about 110 ms at scale 1 and 1.2 s at scale 10 of engine time; at scale 1 the heavy `IL-*` queries (up to 1.5 s each) dominate `ALL` (3.9 s) in every variant.
+- Reading: the cost is the load, and in the load the JSON-LD parse is about 60 to 70 percent (93 of 129 ms; 0.99 of 1.55 s), insertion the rest. JSON-LD costs 1.3 times the N-Triples load in time and 2.7 times in peak memory (the default profile buffers the whole document: `parse-only` alone peaks at about 6 times the file size). So a pushdown that builds no store can at most remove the insertion share and the memory, about 1.8 times faster than `jsonld-store` at scale 10, unless the parse itself is also cut by skipping (step 2.2). That is the number to beat.
+- Limits: the load average during the runs was 3 to 17 (median 2.9 at scale 1, 4.4 at scale 10), so absolute times are indicative; the ranges are wide for that reason. Wall time from `/usr/bin/time` has 10 ms resolution, so the in-process times (`load_ms`, `inproc_ms` in the CSVs) are the exact ones. WatDiv's JSON-LD here is pretty-printed expanded form without a context, which is a best case for skipping; it does not represent real pages. No comparison with the Java numbers was made. Only the default JSON-LD profile was used (the Streaming profile needs `@type` first and was not tried).

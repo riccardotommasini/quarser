@@ -1,0 +1,18 @@
+date 2026-12-16 17:37:10
+platform macOS-27.0.1-arm64-arm-64bit-Mach-O
+load_at_start (3.19091796875, 3.00244140625, 2.828125)
+mode quick
+rustc 1.100.1 (20ddd0171 2026-11-25)
+duckdb 2.0.1
+name = "oxigraph"
+version = "0.5.14"
+name = "oxjsonld"
+version = "0.2.8"
+name = "oxrdf"
+version = "0.3.6"
+name = "spargebra"
+version = "0.4.9"
+hyperfine 2.0.0
+17:37  up 7 days,  5:39, 8 users, load averages: 3.19 3.00 2.83
+Apple M4 Max
+68719476736

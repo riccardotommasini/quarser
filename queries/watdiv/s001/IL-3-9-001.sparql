@@ -1,0 +1,11 @@
+SELECT ?v0 ?v1 ?v2 ?v3 ?v4 ?v5 ?v6 ?v7 ?v8 ?v9 WHERE {
+	?v0 <http://purl.org/goodrelations/offers> ?v1 .
+	?v1 <http://purl.org/goodrelations/includes> ?v2 .
+	?v2 <http://purl.org/stuff/rev#hasReview> ?v3 .
+	?v3 <http://purl.org/stuff/rev#reviewer> ?v4 .
+	?v4 <http://db.uwaterloo.ca/~galuc/wsdbm/friendOf> ?v5 .
+	?v5 <http://db.uwaterloo.ca/~galuc/wsdbm/likes> ?v6 .
+	?v6 <http://schema.org/author> ?v7 .
+	?v7 <http://db.uwaterloo.ca/~galuc/wsdbm/follows> ?v8 .
+	?v8 <http://xmlns.com/foaf/homepage> ?v9 .
+}

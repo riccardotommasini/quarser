@@ -1,0 +1,10 @@
+[package]
+name = "bench"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+oxjsonld = "0.2.8"
+oxrdf = "0.3.6"
+oxigraph = { version = "0.5.14", default-features = false }
+oxttl = "0.2.6"
