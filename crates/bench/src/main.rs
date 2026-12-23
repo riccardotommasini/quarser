@@ -2,7 +2,7 @@
 //! One process per run (wall time and peak RSS are measured from outside); phase timers go to stdout as one CSV line.
 //!
 //! usage: bench VARIANT DATA [--rows] [Q.sparql ...]
-//!   VARIANT: baseline-parse-only | baseline-jsonld-store | baseline-nt-store (sequential inserts) | baseline-jsonld-bulk | baseline-nt-bulk (Oxigraph's bulk loader)
+//!   VARIANT: baseline-read-only | baseline-tokenise-only | baseline-expand-only (floors; `triples` column then counts bytes / JSON events / expanded events) | baseline-parse-only | baseline-jsonld-store | baseline-nt-store (sequential inserts) | baseline-jsonld-bulk | baseline-nt-bulk (Oxigraph's bulk loader)
 //!   --rows : print the sorted, rendered solutions of each query instead of the timing line (the correctness check)
 
 use oxigraph::io::RdfFormat;
@@ -115,6 +115,21 @@ fn main() {
         "baseline-parse-only" => {
             let t = Instant::now();
             for q in JsonLdParser::new().for_reader(open()) { q.expect("parse"); triples += 1; }
+            parse_ms = ms(t);
+        }
+        "baseline-read-only" | "baseline-tokenise-only" | "baseline-expand-only" => {
+            // pipeline floors on the vendored parser: how far does each stage of read -> tokenise -> expand get, and at what cost
+            let t = Instant::now();
+            triples = match variant {
+                "baseline-read-only" => { // read the bytes, nothing else (count them)
+                    use std::io::Read;
+                    let (mut r, mut buf, mut n) = (open(), vec![0u8; 1 << 20], 0u64);
+                    loop { let k = r.read(&mut buf).expect("read"); if k == 0 { break; } n += k as u64; }
+                    n
+                }
+                "baseline-tokenise-only" => oxjsonld_nodb::JsonLdParser::new().count_stage(open(), 1).expect("tokenise"),
+                _ => oxjsonld_nodb::JsonLdParser::new().count_stage(open(), 2).expect("expand"),
+            };
             parse_ms = ms(t);
         }
         "baseline-jsonld-store" | "baseline-nt-store" | "baseline-jsonld-bulk" | "baseline-nt-bulk" => {

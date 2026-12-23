@@ -176,6 +176,27 @@ impl JsonLdParser {
     /// assert_eq!(2, count);
     /// # Result::<_, Box<dyn std::error::Error>>::Ok(())
     /// ```
+    /// nodb instrumentation, not part of upstream: run only the first stages of the pipeline and count what comes out.
+    /// `stage` 1 = JSON tokenising only (count JSON events), 2 = tokenising plus JSON-LD expansion (count expanded events,
+    /// no quads built). Used to split the parsing cost into tokenise / expand / to-RDF.
+    pub fn count_stage<R: Read>(self, reader: R, stage: u8) -> Result<u64, JsonLdParseError> {
+        let mut json_parser = ReaderJsonParser::new(reader);
+        let mut inner = self.into_inner();
+        let (mut n, mut errors) = (0u64, Vec::new());
+        loop {
+            let event = json_parser.parse_next()?;
+            if stage == 1 {
+                n += 1;
+                if event == JsonEvent::Eof { return Ok(n); }
+                continue;
+            }
+            inner.expansion.convert_event(event, &mut inner.expended_events, &mut errors);
+            n += inner.expended_events.drain(..).count() as u64;
+            if let Some(e) = errors.pop() { return Err(e.into()); }
+            if inner.expansion.is_end() { return Ok(n); }
+        }
+    }
+
     pub fn for_reader<R: Read>(self, reader: R) -> ReaderJsonLdParser<R> {
         ReaderJsonLdParser {
             results: Vec::new(),

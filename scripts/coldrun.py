@@ -13,6 +13,7 @@ rest = args[3:]
 workloads = ["S2", "L2", "F3", "C3", "ALL"]
 if "--workloads" in rest:
     i = rest.index("--workloads"); workloads = rest[i + 1].split(","); rest = rest[:i] + rest[i + 2:]
+NOQ = {"baseline-parse-only", "baseline-read-only", "baseline-tokenise-only", "baseline-expand-only"}   # variants that take no query
 variants = rest or ["baseline-parse-only", "baseline-jsonld-store", "baseline-nt-store", "baseline-jsonld-bulk", "baseline-nt-bulk"]
 d = f"{Q}/data/watdiv/scale_{scale}/jsonld"
 qdir = f"{here}/queries/watdiv/s{scale}"
@@ -23,28 +24,38 @@ wl = {w: q for w, q in wl.items() if q}
 bench = f"{here}/target/release/bench"
 def data(v): return f"{d}/dataset_docorder.nt" if v.startswith("baseline-nt") else f"{d}/dataset_flattened.jsonld"
 def load1(): return os.getloadavg()[0]
-cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip()
+LINUX = platform.system() == "Linux"   # GNU time (-v) on Linux, BSD time (-l) on macOS
+cpu = (next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "") if LINUX else
+       subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip())
 with open(out, "w", newline="") as fh:
     fh.write(f"# machine: {platform.node()} {cpu}; {platform.platform()}; reps={reps}; scale={scale}; build: release, lto\n")
     fh.write(f"# file cache: warm (the data file is read once before the first repetition); load average at start: {load1():.2f}\n")
     w = csv.writer(fh)
-    w.writerow(["scale", "rep", "variant", "workload", "queries", "wall_s", "user_s", "sys_s", "max_rss_mb", "triples", "parse_ms", "load_ms", "query_ms", "rows", "inproc_ms", "load1", "error"])
+    w.writerow(["scale", "rep", "variant", "workload", "queries", "wall_s", "wall_pc_s", "user_s", "sys_s", "max_rss_mb", "triples", "parse_ms", "load_ms", "query_ms", "rows", "inproc_ms", "load1", "error"])
     for v in variants:
         subprocess.run(["cat", data(v)], stdout=subprocess.DEVNULL)   # warm the file cache
     for rep in range(reps):
         for v in variants:
             for name, qs in wl.items():
-                if v == "baseline-parse-only" and name != list(wl)[0]: continue   # no queries: one workload is enough
-                cmd = ["/usr/bin/time", "-l", bench, v, data(v)] + ([] if v == "baseline-parse-only" else qs)
+                if v in NOQ and name != list(wl)[0]: continue   # no queries: one workload is enough
+                cmd = ["/usr/bin/time", "-v" if LINUX else "-l", bench, v, data(v)] + ([] if v in NOQ else qs)
                 l1 = load1(); t = time.perf_counter()
                 p = subprocess.run(cmd, capture_output=True, text=True)
                 wall = time.perf_counter() - t
                 err = "" if p.returncode == 0 else f"exit {p.returncode}: {p.stderr.strip().splitlines()[-1][:80] if p.stderr.strip() else ''}"
-                m = re.search(r"([\d.]+)\s+real\s+([\d.]+)\s+user\s+([\d.]+)\s+sys", p.stderr)
-                rss = re.search(r"(\d+)\s+maximum resident set size", p.stderr)
+                if LINUX:
+                    u = re.search(r"User time \(seconds\): ([\d.]+)", p.stderr); sy = re.search(r"System time \(seconds\): ([\d.]+)", p.stderr)
+                    r = re.search(r"Maximum resident set size \(kbytes\): (\d+)", p.stderr)
+                    real_s, user_s, sys_s = f"{wall:.3f}", (u.group(1) if u else ""), (sy.group(1) if sy else "")
+                    rss_mb = f"{int(r.group(1)) / 1024:.1f}" if r else ""
+                else:
+                    m = re.search(r"([\d.]+)\s+real\s+([\d.]+)\s+user\s+([\d.]+)\s+sys", p.stderr)
+                    r = re.search(r"(\d+)\s+maximum resident set size", p.stderr)
+                    real_s, user_s, sys_s = (m.groups() if m else (f"{wall:.3f}", "", ""))
+                    rss_mb = f"{int(r.group(1)) / 1048576:.1f}" if r else ""
                 line = p.stdout.strip().splitlines()[-1].split(",") if p.stdout.strip() else [""] * 7
                 line += [""] * (7 - len(line))
-                w.writerow([scale, rep, v, "none" if v == "baseline-parse-only" else name, 0 if v == "baseline-parse-only" else len(qs),
-                            m.group(1) if m else f"{wall:.3f}", m.group(2) if m else "", m.group(3) if m else "",
-                            f"{int(rss.group(1)) / 1048576:.1f}" if rss else "", *line[1:7], f"{l1:.2f}", err])
+                w.writerow([scale, rep, v, "none" if v in NOQ else name, 0 if v in NOQ else len(qs),
+                            real_s, f"{wall:.4f}", user_s, sys_s, rss_mb, *line[1:7], f"{l1:.2f}", err])
                 fh.flush()
+    print(f"rep {rep + 1}/{reps} done", flush=True)   # the viewer's run-status panel reads this line
