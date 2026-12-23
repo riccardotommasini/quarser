@@ -8,9 +8,9 @@ HERE="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$HERE"
 . ./env.sh; export QUARSER="${QUARSER:-$HOME/quarser}"
 TAG="${TAG:-rust377}"; REPS="${REPS:-30}"; R="$HERE/bench-results"; mkdir -p "$R"
 { date; uptime; echo "cpus: $(nproc)"; free -g | head -2; rustc --version; echo "project revision: ${GITREV:-unknown}"; echo "data: $QUARSER (read only)"; } > "$R/manifest-$TAG.txt"
-GATE="baseline-jsonld-store baseline-jsonld-bulk baseline-nt-bulk control-push-crate quarser-push"
+GATE="baseline-jsonld-store baseline-jsonld-bulk baseline-nt-bulk control-push-crate quarser-push quarser-skip"
 FLOORS="baseline-read-only baseline-tokenise-only baseline-expand-only baseline-parse-only"
-ALLV="$FLOORS baseline-jsonld-store baseline-jsonld-bulk baseline-nt-store baseline-nt-bulk control-push-crate quarser-push"
+ALLV="$FLOORS baseline-jsonld-store baseline-jsonld-bulk baseline-nt-store baseline-nt-bulk control-push-crate quarser-push quarser-skip"
 # stage 1: correctness gate (rows equal to the N-Triples oracle) before any timing
 for s in 001 010; do scripts/agree.sh $s $GATE; done > "$R/log-$TAG-gate.txt" 2>&1
 touch "$R/.done-gate-$TAG"

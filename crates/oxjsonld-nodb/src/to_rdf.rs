@@ -65,6 +65,8 @@ pub struct JsonLdParser {
     lenient: bool,
     profile: JsonLdProfileSet,
     base: Option<Iri<String>>,
+    /// nodb: expanded IRIs of the properties to keep; every other property is skipped (see `with_property_filter`)
+    wanted: Option<std::sync::Arc<std::collections::HashSet<String>>>,
 }
 
 impl JsonLdParser {
@@ -72,6 +74,16 @@ impl JsonLdParser {
     #[inline]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// nodb, not part of upstream: only keep the properties whose expanded IRI is in `properties`; skip the values of all
+    /// others without expanding them (they are still tokenised, so JSON well-formedness is still checked). Keywords
+    /// (`@id`, `@type`, `@graph`, ...) are never skipped. A skipped value that could hide triples a query may want (a nested
+    /// node, `@list`, `@reverse`, a typed node reference, ...) makes the parser fail with `JsonLdErrorCode::NodbRefused`
+    /// instead of silently dropping them. Properties with a container mapping, `@json` type or reverse are never skipped.
+    pub fn with_property_filter(mut self, properties: impl IntoIterator<Item = String>) -> Self {
+        self.wanted = Some(std::sync::Arc::new(properties.into_iter().collect()));
+        self
     }
 
     /// Assumes the file is valid to make parsing faster.
@@ -307,7 +319,8 @@ impl JsonLdParser {
                 self.profile.contains(JsonLdProfile::Streaming),
                 self.lenient,
                 self.processing_mode,
-            ),
+            )
+            .with_property_filter(self.wanted),
             expended_events: Vec::new(),
             to_rdf: JsonLdToRdfConverter {
                 state: vec![JsonLdToRdfState::Graph(Some(GraphName::DefaultGraph))],

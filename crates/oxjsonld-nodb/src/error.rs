@@ -173,6 +173,8 @@ pub enum JsonLdErrorCode {
     InvalidSetOrListObject,
     /// The key ordering is not compatible with the streaming profile.
     InvalidStreamingKeyOrder,
+    /// nodb, not part of upstream: the input is outside what selective skipping can answer faithfully, so it is refused.
+    NodbRefused,
     /// An invalid term definition has been detected.
     InvalidTermDefinition,
     /// An @type entry in a term definition was encountered whose value could not be expanded to an IRI.
@@ -242,6 +244,7 @@ impl fmt::Display for JsonLdErrorCode {
             Self::InvalidScopedContext => "invalid scoped context",
             Self::InvalidSetOrListObject => "invalid set or list object",
             Self::InvalidStreamingKeyOrder => "invalid streaming key order",
+            Self::NodbRefused => "refused by nodb selective skipping",
             Self::InvalidTermDefinition => "invalid term definition",
             Self::InvalidTypeMapping => "invalid type mapping",
             Self::InvalidTypeValue => "invalid type value",

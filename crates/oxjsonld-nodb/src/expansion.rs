@@ -8,7 +8,7 @@ use crate::{JsonLdSyntaxError, MAX_CONTEXT_RECURSION};
 use json_event_parser::JsonEvent;
 use oxiri::Iri;
 use std::borrow::Cow;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::error::Error;
 use std::mem::take;
 use std::panic::{RefUnwindSafe, UnwindSafe};
@@ -227,6 +227,15 @@ enum JsonLdExpansionState {
     Skip {
         is_array: bool,
     },
+    /// nodb: skip the value of a property that the query does not use, without expanding it. Only values made of
+    /// scalars, arrays of them, and value or reference objects (`@id`, `@value`, `@language`, `@direction`, `@index`,
+    /// `@type` next to `@value`) are accepted; anything else is refused because it may hide wanted triples.
+    SkipLeaf {
+        in_array: bool,
+        in_object: bool,
+        has_value: bool,
+        has_type: bool,
+    },
 }
 
 /// Applies the [Expansion Algorithm](https://www.w3.org/TR/json-ld-api/#expansion-algorithms)
@@ -238,6 +247,8 @@ pub struct JsonLdExpansionConverter {
     base_url: Option<Iri<String>>,
     context_processor: JsonLdContextProcessor,
     root_context: Arc<JsonLdContext>,
+    /// nodb: expanded IRIs of the properties to keep (None = keep all)
+    wanted: Option<Arc<HashSet<String>>>,
 }
 
 #[expect(clippy::expect_used)]
@@ -271,7 +282,13 @@ impl JsonLdExpansionConverter {
                 load_document_callback: None,
             },
             root_context,
+            wanted: None,
         }
+    }
+
+    pub fn with_property_filter(mut self, wanted: Option<Arc<HashSet<String>>>) -> Self {
+        self.wanted = wanted;
+        self
     }
 
     pub fn is_end(&self) -> bool {
@@ -1608,6 +1625,26 @@ impl JsonLdExpansionConverter {
                                                     == Some("@json"),
                                             )
                                         });
+                                    if !reverse
+                                        && !is_json
+                                        && container.is_empty()
+                                        && self.wanted.as_ref().is_some_and(|w| !w.contains(iri.as_ref()))
+                                    {
+                                        // nodb: the query never reads this property, skip its value unexpanded
+                                        self.state.push(JsonLdExpansionState::Object {
+                                            active_context,
+                                            in_property: false,
+                                            has_emitted_id,
+                                            nesting,
+                                        });
+                                        self.state.push(JsonLdExpansionState::SkipLeaf {
+                                            in_array: false,
+                                            in_object: false,
+                                            has_value: false,
+                                            has_type: false,
+                                        });
+                                        return;
+                                    }
                                     results.push(JsonLdEvent::StartProperty {
                                         name: iri.into(),
                                         reverse,
@@ -2644,6 +2681,53 @@ impl JsonLdExpansionConverter {
                     results.push(JsonLdEvent::Json(value));
                 }
             }
+            JsonLdExpansionState::SkipLeaf { in_array, in_object, mut has_value, mut has_type } => {
+                let refuse = |errors: &mut Vec<JsonLdSyntaxError>, what: &str| {
+                    errors.push(JsonLdSyntaxError::msg_and_code(
+                        format!("a skipped property value contains {what}, which selective skipping cannot answer faithfully"),
+                        JsonLdErrorCode::NodbRefused,
+                    ));
+                };
+                let scalar = matches!(event, JsonEvent::String(_) | JsonEvent::Number(_) | JsonEvent::Boolean(_) | JsonEvent::Null);
+                if in_object {
+                    match event {
+                        JsonEvent::ObjectKey(k) => {
+                            match k.as_ref() {
+                                "@id" | "@language" | "@direction" | "@index" => (),
+                                "@value" => has_value = true,
+                                "@type" => has_type = true,
+                                other => return refuse(errors, &format!("the key {other}")),
+                            }
+                        }
+                        JsonEvent::EndObject => {
+                            if has_type && !has_value {
+                                return refuse(errors, "a node reference with @type");
+                            }
+                            if in_array {
+                                self.state.push(JsonLdExpansionState::SkipLeaf { in_array: true, in_object: false, has_value: false, has_type: false });
+                            }
+                            return;
+                        }
+                        _ if scalar => (),
+                        _ => return refuse(errors, "a nested structure"),
+                    }
+                    self.state.push(JsonLdExpansionState::SkipLeaf { in_array, in_object: true, has_value, has_type });
+                } else if in_array {
+                    match event {
+                        _ if scalar => self.state.push(JsonLdExpansionState::SkipLeaf { in_array: true, in_object: false, has_value: false, has_type: false }),
+                        JsonEvent::EndArray => (),
+                        JsonEvent::StartObject => self.state.push(JsonLdExpansionState::SkipLeaf { in_array: true, in_object: true, has_value: false, has_type: false }),
+                        _ => refuse(errors, "a nested array"),
+                    }
+                } else {
+                    match event {
+                        _ if scalar => (),
+                        JsonEvent::StartArray => self.state.push(JsonLdExpansionState::SkipLeaf { in_array: true, in_object: false, has_value: false, has_type: false }),
+                        JsonEvent::StartObject => self.state.push(JsonLdExpansionState::SkipLeaf { in_array: false, in_object: true, has_value: false, has_type: false }),
+                        _ => refuse(errors, "an unexpected event"),
+                    }
+                }
+            }
             JsonLdExpansionState::Skip { is_array } => match event {
                 JsonEvent::String(_)
                 | JsonEvent::Number(_)
@@ -3015,6 +3099,7 @@ impl JsonLdExpansionConverter {
                 | JsonLdExpansionState::Included
                 | JsonLdExpansionState::EndOfGraphContainer
                 | JsonLdExpansionState::Json { .. }
+                | JsonLdExpansionState::SkipLeaf { .. }
                 | JsonLdExpansionState::Skip { .. } => (),
             }
         }

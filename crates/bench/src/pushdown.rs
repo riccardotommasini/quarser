@@ -63,6 +63,9 @@ impl Compiled {
         Ok(Compiled { vars, project, pats, by_pred })
     }
 
+    /// Expanded IRIs of the predicates this query reads (what a skipping parser has to keep).
+    pub fn predicates(&self) -> Vec<String> { self.by_pred.keys().map(|p| p.as_str().to_string()).collect() }
+
     /// Feed one quad. Returns true if it matched some pattern.
     pub fn push(&mut self, q: &Quad) -> bool {
         if q.graph_name != GraphName::DefaultGraph { return false; }
