@@ -13,6 +13,7 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 
 ## Blockers and open decisions
 
+- Decided 2026-12-23 (user), skipping policy for `quarser-skip`: (1) well-formedness is still checked, so skipped values are tokenised but not expanded; (2) `@context` is assumed to come before the data it explains, and `@type` before the properties it affects (inputs that break this are refused); (3) full JSON-LD 1.1 freedom is out of scope, so inputs outside the supported subset are refused rather than guessed.
 - Nothing is committed: `git init` was run in this folder (local, no remote), no commit was made. Say when to commit; the plan wants an untouched import commit of `oxjsonld` before our changes.
 - Bag versus set semantics (Oxigraph is a set) is to be decided in step 2; step 1 found no difference on these files (triple counts of the JSON-LD and N-Triples loads are equal, 103,521 and 1,092,305).
 
