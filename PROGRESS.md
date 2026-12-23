@@ -2,11 +2,11 @@
 
 ## Current state
 
-New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c47f-44c0-acfe-ec72cbcbdc97.md`; idea: NoDB, SIGMOD 2012, applied to RDF, first on JSON-LD). **Step 1 is done**: a driver (`crates/bench`) measures stock `oxjsonld` + Oxigraph on WatDiv 1 and 10, with a correctness gate and 30-repetition cold-start timings. Steps 2 and 3 (vendor and hook `oxjsonld`; our parser with their engine) have not started. Results: [results/step1-summary.txt](results/step1-summary.txt) and the entry below. The earlier attempts are described in [POSTMORTEM.md](POSTMORTEM.md).
+New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c47f-44c0-acfe-ec72cbcbdc97.md`; idea: NoDB, SIGMOD 2012, applied to RDF, first on JSON-LD). **Steps 1 and 2.1 are done** (step 1: a driver (`crates/bench`) measures stock `oxjsonld` + Oxigraph on WatDiv 1 and 10, with a correctness gate and 30-repetition cold-start timings; 2.1: vendored `oxjsonld` plus a store-free single-BGP pushdown, gate passes, about as fast as parsing alone). Steps 2.2 and 3 have not started. Results: [results/step1-summary.txt](results/step1-summary.txt) and the entry below. The earlier attempts are described in [POSTMORTEM.md](POSTMORTEM.md).
 
 ## Next steps
 
-- [ ] Step 2.1: vendor `oxjsonld 0.2.8` as `crates/oxjsonld-nodb` (import commit first, then our changes), compile the BGP with `spargebra`, feed matchers from the event stream at node close. Success: the `scripts/agree.sh` gate passes on both scales with no store built.
+- [x] (done 2026-12-23) Step 2.1: vendor `oxjsonld 0.2.8` as `crates/oxjsonld-nodb` (import commit first, then our changes), compile the BGP with `spargebra`, feed matchers from the event stream at node close. Success: the `scripts/agree.sh` gate passes on both scales with no store built.
 - [ ] Step 2.2: selective tokenizing (skip values of predicates the query does not name). Success: gate passes; parse time below the 93 ms (scale 1) and 988 ms (scale 10) `parse-only` floor, or a stated reason why not.
 - [ ] Step 3: the matrix of parser × evaluation (filter-then-Oxigraph baseline).
 - [ ] Re-run the step 1 timings on a quiet machine (load average was 3 to 17) and with wall time from the driver's own clock (`/usr/bin/time` reports 10 ms steps).
@@ -40,6 +40,14 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 - At the user's request ("start over"), wrote [POSTMORTEM.md](POSTMORTEM.md) and removed `src/`, `Cargo.toml`, `Cargo.lock`, `target/`, `rust/`, `tools/`, `scripts/` and `.java-build/`. Kept the brief, README, PROGRESS, RESULTS, `results/`, `.github/`, `env.sh`, `.toolchain/` and `.venv/`. No Git history existed, so the deletion cannot be undone.
 - Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
 - Nothing was run after the removal.
+
+### 2026-12-23 · Step 2.1: vendored parser, store-free pushdown
+
+- Vendored `oxjsonld 0.2.8` unchanged as `crates/oxjsonld-nodb` (commit 227d4a2, `src/` diff-identical to the crates.io source). New `crates/bench/src/pushdown.rs`: `spargebra` compiles one-BGP SELECTs, quads are routed by predicate, matched (s,o) pairs kept (deduplicated), hash join at the end. Variants `push-jsonld` (vendored) and `push-stock`. Refuses everything but plain single-BGP SELECT (ASK/LIMIT early exit not done).
+- Decisions: graph is a set, solutions a bag (as Oxigraph); default graph only; query blank nodes are non-projected variables.
+- Run: gate `scripts/agree.sh` AGREE with the N-Triples oracle on scale 1 (26 queries, `push-jsonld` and `push-stock`) and scale 10 (93 queries, `push-jsonld` only). Timings: 480 runs, 0 errors, laptop, load1 about 2, 30 reps (`results/step2-1-s00*.csv`, S2/L2/F3/C3).
+- Result, median wall: scale 1 90 ms (C3 100) vs `jsonld-store` 140 ms and `nt-store` 100; scale 10 about 960 ms (C3 1145) vs 1.75 s and 1.36 s; peak RSS 94 MB / 0.85 GB vs 123 MB / 1.19 GB. Vendored and stock parser are indistinguishable. The pushdown costs the same as `parse-only` (93 ms, 988 ms): the join is negligible, so only parsing is left to cut. Gain over `jsonld-store` is 1.55x (scale 1) and 1.8x (scale 10), the ceiling predicted from step 1.
+- Limits: wall time has 10 ms resolution; WatDiv only; each query is its own pass over the file. Next: step 2.2 (skip values of predicates not in the query).
 
 ### 2026-12-22 · Step 1: off-the-shelf Rust libraries on WatDiv 1 and 10
 
