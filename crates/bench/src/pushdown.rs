@@ -66,6 +66,18 @@ impl Compiled {
     /// Expanded IRIs of the predicates this query reads (what a skipping parser has to keep).
     pub fn predicates(&self) -> Vec<String> { self.by_pred.keys().map(|p| p.as_str().to_string()).collect() }
 
+    /// True if the quad matches some pattern (predicate and constants), without storing anything.
+    pub fn matches(&self, q: &Quad) -> bool {
+        if q.graph_name != GraphName::DefaultGraph { return false; }
+        let Some(ids) = self.by_pred.get(&q.predicate) else { return false };
+        let subj: Term = q.subject.clone().into();
+        ids.iter().any(|&i| {
+            let p = &self.pats[i];
+            !(matches!(&p.s, Slot::Const(c) if *c != subj) || matches!(&p.o, Slot::Const(c) if *c != q.object)
+              || matches!((&p.s, &p.o), (Slot::Var(a), Slot::Var(b)) if a == b && subj != q.object))
+        })
+    }
+
     /// Feed one quad. Returns true if it matched some pattern.
     pub fn push(&mut self, q: &Quad) -> bool {
         if q.graph_name != GraphName::DefaultGraph { return false; }

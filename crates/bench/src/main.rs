@@ -149,6 +149,43 @@ fn main() {
             triples = s.len().expect("len") as u64;
             store = Some(s);
         }
+        "baseline-filter-store" | "baseline-filter-store-skip-stream" => {
+            // step 3: keep only the triples that match some pattern of the query, load those into Oxigraph, let Oxigraph answer.
+            // baseline-filter-store: unmodified crate parser (compare with baseline-jsonld-store and control-push-crate);
+            // baseline-filter-store-skip-stream: the parser of quarser-skip-stream (compare with it: same parse, other evaluation).
+            let (mut qms, mut cnt) = (Vec::new(), Vec::new());
+            for q in queries {
+                let text = std::fs::read_to_string(q).expect("read query");
+                let t = Instant::now();
+                let Ok(c) = pushdown::Compiled::compile(&text) else { eprintln!("query error {q}: refused"); cnt.push("error".to_string()); qms.push(format!("{:.2}", ms(t))); continue };
+                let s = Store::new().expect("store");
+                let mut n = 0u64;
+                let mut failed = None;
+                if variant == "baseline-filter-store" {
+                    for quad in JsonLdParser::new().for_reader(open()) {
+                        let quad = quad.expect("parse"); n += 1;
+                        if c.matches(&quad) { s.insert(&quad).expect("insert"); }
+                    }
+                } else {
+                    let parser = oxjsonld_nodb::JsonLdParser::new().with_profile(oxjsonld_nodb::JsonLdProfile::Streaming).with_late_type().with_property_filter(c.predicates());
+                    for quad in parser.for_reader(open()) {
+                        match quad { Ok(quad) => { n += 1; if c.matches(&quad) { s.insert(&quad).expect("insert"); } } Err(e) => { failed = Some(e.to_string()); break; } }
+                    }
+                }
+                if let Some(e) = failed { eprintln!("query error {q}: {e}"); cnt.push("error".to_string()); qms.push(format!("{:.2}", ms(t))); continue; }
+                triples = n;
+                match run_query(&s, &text, rows) {
+                    Ok((k, r)) => {
+                        if rows { if qms.is_empty() { println!("# triples {n}"); } println!("# {q} {k}"); for l in r { println!("{l}"); } }
+                        cnt.push(k.to_string());
+                    }
+                    Err(e) => { eprintln!("query error {q}: {e}"); cnt.push("error".to_string()); }
+                }
+                qms.push(format!("{:.2}", ms(t)));
+            }
+            if !rows { println!("{variant},{triples},NaN,NaN,{},{},{:.2}", qms.join(";"), cnt.join(";"), ms(t0)); }
+            return;
+        }
         "quarser-push" | "quarser-skip" | "quarser-push-stream" | "quarser-skip-stream" | "control-push-crate" => {
             // step 2.1: no store; every query makes its own pass over the file, the pass answers it
             let (mut qms, mut cnt) = (Vec::new(), Vec::new());
