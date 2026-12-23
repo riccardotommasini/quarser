@@ -1,0 +1,20 @@
+[package]
+name = "oxjsonld-nodb"
+version = "0.2.8"
+edition = "2024"
+rust-version = "1.87"
+license = "MIT OR Apache-2.0"
+description = "Vendored copy of oxjsonld 0.2.8, to be customised for in-situ querying"
+
+[lib]
+doctest = false
+
+[dependencies]
+json-event-parser = "0.2.3"
+oxiri = "0.2.11"
+oxrdf = "=0.3.6"
+ryu-js = "1"
+thiserror = ">=1.0.50, <3.0"
+
+[features]
+rdf-12 = ["oxrdf/rdf-12"]
