@@ -9,6 +9,7 @@ use oxigraph::io::RdfFormat;
 use oxigraph::sparql::QueryResults;
 use oxigraph::store::Store;
 use oxjsonld::JsonLdParser;
+mod pushdown;
 use std::fs::File;
 use std::io::BufReader;
 use std::time::Instant;
@@ -132,6 +133,33 @@ fn main() {
             load_ms = ms(t);
             triples = s.len().expect("len") as u64;
             store = Some(s);
+        }
+        "push-jsonld" | "push-stock" => {
+            // step 2.1: no store; every query makes its own pass over the file, the pass answers it
+            let (mut qms, mut cnt) = (Vec::new(), Vec::new());
+            for q in queries {
+                let text = std::fs::read_to_string(q).expect("read query");
+                let t = Instant::now();
+                match pushdown::Compiled::compile(&text) {
+                    Err(e) => { eprintln!("query error {q}: {e}"); cnt.push("error".to_string()); }
+                    Ok(mut c) => {
+                        let mut n = 0u64;
+                        if variant == "push-stock" {
+                            for quad in JsonLdParser::new().for_reader(open()) { c.push(&quad.expect("parse")); n += 1; }
+                        } else {
+                            for quad in oxjsonld_nodb::JsonLdParser::new().for_reader(open()) { c.push(&quad.expect("parse")); n += 1; }
+                        }
+                        triples = n;
+                        let mut out: Vec<String> = c.finish().iter().map(|r| r.iter().map(render).collect::<Vec<_>>().join("\t")).collect();
+                        out.sort();
+                        if rows { if qms.is_empty() { println!("# triples {n}"); } println!("# {q} {}", out.len()); for l in &out { println!("{l}"); } }
+                        cnt.push(out.len().to_string());
+                    }
+                }
+                qms.push(format!("{:.2}", ms(t)));
+            }
+            if !rows { println!("{variant},{triples},NaN,NaN,{},{},{:.2}", qms.join(";"), cnt.join(";"), ms(t0)); }
+            return;
         }
         v => { eprintln!("unknown variant {v}"); std::process::exit(2); }
     }

@@ -17,8 +17,10 @@ version = "0.1.0"
 dependencies = [
  "oxigraph",
  "oxjsonld",
+ "oxjsonld-nodb",
  "oxrdf",
  "oxttl",
+ "spargebra",
 ]
 
 [[package]]

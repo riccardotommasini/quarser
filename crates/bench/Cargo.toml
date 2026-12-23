@@ -8,3 +8,5 @@ oxjsonld = "0.2.8"
 oxrdf = "0.3.6"
 oxigraph = { version = "0.5.14", default-features = false }
 oxttl = "0.2.6"
+oxjsonld-nodb = { path = "../oxjsonld-nodb" }
+spargebra = "0.4.9"
