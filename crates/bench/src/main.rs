@@ -134,7 +134,7 @@ fn main() {
             triples = s.len().expect("len") as u64;
             store = Some(s);
         }
-        "quarser-push" | "baseline-push-crate" => {
+        "quarser-push" | "control-push-crate" => {
             // step 2.1: no store; every query makes its own pass over the file, the pass answers it
             let (mut qms, mut cnt) = (Vec::new(), Vec::new());
             for q in queries {
@@ -144,7 +144,7 @@ fn main() {
                     Err(e) => { eprintln!("query error {q}: {e}"); cnt.push("error".to_string()); }
                     Ok(mut c) => {
                         let mut n = 0u64;
-                        if variant == "baseline-push-crate" {
+                        if variant == "control-push-crate" {
                             for quad in JsonLdParser::new().for_reader(open()) { c.push(&quad.expect("parse")); n += 1; }
                         } else {
                             for quad in oxjsonld_nodb::JsonLdParser::new().for_reader(open()) { c.push(&quad.expect("parse")); n += 1; }

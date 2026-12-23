@@ -17,21 +17,27 @@ Status and next steps: [PROGRESS.md](PROGRESS.md). Earlier attempts, removed: [P
 
 ## Variants
 
-Every system the driver can run is a *variant*, named `<kind>-<what>`. A **quarser variant** is one of our solutions (the thing being built). A **baseline variant** is a system that exists to study one aspect of the work: a reference to beat, or a control that isolates one factor. The oracle for correctness is `baseline-nt-store`.
+Every system the driver can run is a *variant*, named `<kind>-<what>`. There are three kinds:
 
-| Variant | Kind | Input | Parser | Evaluation | Store built | Passes per query | Studies / answers | Status |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `baseline-parse-only` | baseline | JSON-LD | `oxjsonld` from crates.io, unmodified | none (counts triples) | no | 1 for the whole run | cost of JSON-LD parsing alone (the floor for any variant that reads every value) | step 1, run |
-| `baseline-jsonld-store` | baseline | JSON-LD | `oxjsonld` from crates.io, unmodified | Oxigraph, sequential inserts, then query | yes (in memory) | load once, then queries | the "parse, load, then query" path Quarser tries to beat | step 1, run |
-| `baseline-jsonld-bulk` | baseline | JSON-LD | same | Oxigraph bulk loader, then query | yes | same | does the bulk loader help for JSON-LD | step 1, run |
-| `baseline-nt-store` | baseline | N-Triples | `oxttl` | Oxigraph, sequential inserts, then query | yes | same | parsing format versus loading cost; also the correctness oracle | step 1, run |
-| `baseline-nt-bulk` | baseline | N-Triples | `oxttl` | Oxigraph bulk loader, then query | yes | same | bulk loader on N-Triples | step 1, run |
-| `baseline-push-crate` | baseline | JSON-LD | `oxjsonld` from crates.io, unmodified | single-BGP pushdown from the quad stream | no | 1 per query | control: same evaluation as `quarser-push` on the unmodified parser, so any later parser change is measured against it | step 2.1, run |
-| `quarser-push` | quarser | JSON-LD | vendored `oxjsonld-nodb` (currently byte-identical to the crate) | single-BGP pushdown from the quad stream, hash join at the end | no | 1 per query | does answering during parsing beat loading first | step 2.1, run |
-| `quarser-skip` (planned) | quarser | JSON-LD | vendored, skips values of predicates not in the query | same pushdown | no | 1 per query | does selective tokenizing go below the parsing floor (the NoDB idea) | step 2.2, not started |
-| `baseline-filter-store` (planned) | baseline | JSON-LD | vendored | keep only matching triples, then Oxigraph | small | 1 per query | value of filtering alone, separated from pushing the join into the parser | step 3, not started |
+- **quarser** (`quarser-*`): one of our solutions, the thing being built.
+- **baseline** (`baseline-*`): a system we should **beat**, on time or memory.
+- **control** (`control-*`): a system we should **match**, either on rows (correctness) or on time (to show a change cost nothing, or to isolate one factor).
 
-Names used before 2026-12-23 in the step 1 and 2.1 result files were `parse-only`, `jsonld-store`, `nt-store`, `jsonld-bulk`, `nt-bulk`, `push-stock` (now `baseline-push-crate`) and `push-jsonld` (now `quarser-push`); the result files were rewritten with the new names, nothing else changed.
+The correctness oracle is `baseline-nt-store`: it is a baseline for time and also the reference whose rows every other variant must equal (checked by `scripts/agree.sh`). "Kept in memory" says what a run holds besides the parser's working state: the whole graph, only the triples matching a query pattern, or nothing.
+
+| Variant | Kind | Role | Input | Parser | Evaluation | Kept in memory | Passes over the file | Question it answers | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `baseline-parse-only` | baseline | beat on time (the floor that only skipping can go below) | JSON-LD | `oxjsonld` from crates.io, unmodified | none, counts triples | nothing | 1 per run | what does JSON-LD parsing alone cost | step 1, run |
+| `baseline-jsonld-store` | baseline | beat on time and memory | JSON-LD | `oxjsonld` from crates.io, unmodified | Oxigraph, sequential inserts, then query | whole graph, indexed | 1 per run, then queries are free of parsing | the "parse, load, then query" path Quarser tries to beat | step 1, run |
+| `baseline-jsonld-bulk` | baseline | beat on time and memory | JSON-LD | same | Oxigraph bulk loader, then query | whole graph, indexed | same | does the bulk loader help for JSON-LD | step 1, run |
+| `baseline-nt-store` | baseline, and the oracle | beat on time; match on rows (oracle) | N-Triples | `oxttl` | Oxigraph, sequential inserts, then query | whole graph, indexed | same | format cost versus load cost; reference answers | step 1, run |
+| `baseline-nt-bulk` | baseline | beat on time and memory | N-Triples | `oxttl` | Oxigraph bulk loader, then query | whole graph, indexed | same | bulk loader on N-Triples | step 1, run |
+| `control-push-crate` | control | match on rows; match `quarser-push` on time while the vendored parser is unmodified | JSON-LD | `oxjsonld` from crates.io, unmodified | single-BGP pushdown from the quad stream | matching (s,o) pairs per pattern | 1 per query | does vendoring cost anything; after parser changes, what does the parser change alone buy | step 2.1, run |
+| `quarser-push` | quarser | beat the `baseline-*` store variants | JSON-LD | vendored `oxjsonld-nodb` (currently byte-identical to the crate) | single-BGP pushdown, hash join at the end | matching (s,o) pairs per pattern | 1 per query | does answering during parsing beat loading first | step 2.1, run |
+| `quarser-skip` (planned) | quarser | beat `baseline-parse-only` and `quarser-push` | JSON-LD | vendored, skips values of predicates not in the query | same pushdown | matching pairs | 1 per query | does selective tokenizing go below the parsing floor (the NoDB idea) | step 2.2, not started |
+| `baseline-filter-store` (planned) | baseline | beat on time | JSON-LD | vendored | keep only matching triples, then Oxigraph | matching triples, indexed | 1 per query | value of filtering alone, separate from pushing the join into the parser | step 3, not started |
+
+Names used before 2026-12-23 in the step 1 and 2.1 result files were `parse-only`, `jsonld-store`, `nt-store`, `jsonld-bulk`, `nt-bulk`, `push-stock` (now `control-push-crate`) and `push-jsonld` (now `quarser-push`); the result files were rewritten with the new names, nothing else changed.
 
 ## Usage
 
