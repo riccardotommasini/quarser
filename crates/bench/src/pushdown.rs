@@ -123,3 +123,94 @@ impl Compiled {
         sols.into_iter().map(|s| self.project.iter().map(|&v| if v == usize::MAX { None } else { s[v].clone() }).collect()).collect()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use oxrdf::{Literal, NamedOrBlankNode};
+
+    fn nn(s: &str) -> NamedNode { NamedNode::new(format!("http://e/{s}")).unwrap() }
+    fn q(s: &str, p: &str, o: Term) -> Quad { Quad::new(NamedOrBlankNode::from(nn(s)), nn(p), o, GraphName::DefaultGraph) }
+    fn iri(s: &str) -> Term { nn(s).into() }
+    fn run(query: &str, quads: &[Quad]) -> Vec<String> {
+        let mut c = Compiled::compile(query).expect("compile");
+        for x in quads { c.push(x); }
+        let mut out: Vec<String> = c.finish().iter().map(|r| r.iter().map(|t| t.as_ref().map_or("-".into(), |t| t.to_string())).collect::<Vec<_>>().join(" ")).collect();
+        out.sort(); out
+    }
+
+    #[test]
+    fn refuses_everything_but_one_plain_bgp_select() {
+        for bad in [
+            "ASK { ?s <http://e/p> ?o }",
+            "SELECT * WHERE { ?s <http://e/p> ?o } LIMIT 1",
+            "SELECT DISTINCT ?s WHERE { ?s <http://e/p> ?o }",
+            "SELECT ?s WHERE { ?s <http://e/p> ?o FILTER(?o > 1) }",
+            "SELECT ?s WHERE { ?s <http://e/p> ?o OPTIONAL { ?s <http://e/q> ?x } }",
+            "SELECT ?s WHERE { { ?s <http://e/p> ?o } UNION { ?s <http://e/q> ?o } }",
+            "SELECT ?s WHERE { ?s ?p ?o }",
+            "SELECT ?s WHERE { ?s <http://e/p>+ ?o }",
+            "SELECT ?s FROM <http://e/g> WHERE { ?s <http://e/p> ?o }",
+            "CONSTRUCT { ?s <http://e/p> ?o } WHERE { ?s <http://e/p> ?o }",
+        ] { assert!(Compiled::compile(bad).is_err(), "should refuse: {bad}"); }
+    }
+
+    #[test]
+    fn constants_in_subject_and_object() {
+        let quads = [q("a", "p", iri("x")), q("b", "p", iri("y")), q("a", "p", iri("y"))];
+        assert_eq!(run("SELECT ?o WHERE { <http://e/a> <http://e/p> ?o }", &quads), ["<http://e/x>", "<http://e/y>"]);
+        assert_eq!(run("SELECT ?s WHERE { ?s <http://e/p> <http://e/y> }", &quads), ["<http://e/a>", "<http://e/b>"]);
+        assert_eq!(run("SELECT * WHERE { <http://e/b> <http://e/p> <http://e/x> }", &quads), Vec::<String>::new());
+    }
+
+    #[test]
+    fn literal_constants_compare_by_value_and_datatype() {
+        let one = Literal::new_typed_literal("1", oxrdf::vocab::xsd::INTEGER);
+        let quads = [q("a", "n", one.clone().into()), q("b", "n", Literal::new_simple_literal("1").into())];
+        assert_eq!(run("SELECT ?s WHERE { ?s <http://e/n> 1 }", &quads), ["<http://e/a>"]);
+    }
+
+    #[test]
+    fn repeated_variable_in_one_pattern() {
+        let quads = [q("a", "p", iri("a")), q("a", "p", iri("b"))];
+        assert_eq!(run("SELECT ?x WHERE { ?x <http://e/p> ?x }", &quads), ["<http://e/a>"]);
+    }
+
+    #[test]
+    fn duplicate_triples_count_once_but_solutions_are_a_bag() {
+        let quads = [q("a", "p", iri("x")), q("a", "p", iri("x")), q("a", "p", iri("y"))];
+        assert_eq!(run("SELECT ?o WHERE { <http://e/a> <http://e/p> ?o }", &quads), ["<http://e/x>", "<http://e/y>"]);
+        // projecting only the subject keeps one row per solution (bag), as SPARQL SELECT without DISTINCT does
+        assert_eq!(run("SELECT ?s WHERE { ?s <http://e/p> ?o }", &quads), ["<http://e/a>", "<http://e/a>"]);
+    }
+
+    #[test]
+    fn star_and_chain_joins_and_empty_join() {
+        let quads = [q("a", "p", iri("b")), q("b", "q", iri("c")), q("a", "r", iri("z")), q("d", "p", iri("e"))];
+        assert_eq!(run("SELECT ?x ?z WHERE { ?x <http://e/p> ?y . ?y <http://e/q> ?z }", &quads), ["<http://e/a> <http://e/c>"]);
+        assert_eq!(run("SELECT ?x WHERE { ?x <http://e/p> ?y . ?x <http://e/r> ?w }", &quads), ["<http://e/a>"]);
+        assert!(run("SELECT ?x WHERE { ?x <http://e/p> ?y . ?y <http://e/nothing> ?z }", &quads).is_empty());
+        // a pattern that matched nothing makes the whole join empty
+        assert!(run("SELECT ?x WHERE { ?x <http://e/p> ?y . ?x <http://e/absent> ?w }", &quads).is_empty());
+    }
+
+    #[test]
+    fn disconnected_patterns_give_the_cross_product_and_unbound_projection_is_none() {
+        let quads = [q("a", "p", iri("1")), q("b", "p", iri("2")), q("c", "q", iri("3"))];
+        assert_eq!(run("SELECT ?x ?z WHERE { ?x <http://e/p> ?y . ?w <http://e/q> ?z }", &quads).len(), 2);
+        assert_eq!(run("SELECT ?x ?nope WHERE { ?x <http://e/q> ?y }", &quads), ["<http://e/c> -"]);
+    }
+
+    #[test]
+    fn named_graph_quads_are_ignored() {
+        let mut g = q("a", "p", iri("x"));
+        g.graph_name = GraphName::NamedNode(nn("g"));
+        assert!(run("SELECT ?o WHERE { <http://e/a> <http://e/p> ?o }", &[g]).is_empty());
+    }
+
+    #[test]
+    fn query_blank_nodes_are_non_projected_variables() {
+        let quads = [q("a", "p", iri("x")), q("b", "p", iri("x"))];
+        assert_eq!(run("SELECT ?o WHERE { _:b <http://e/p> ?o }", &quads), ["<http://e/x>", "<http://e/x>"]);
+    }
+}
