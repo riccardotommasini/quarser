@@ -13,7 +13,7 @@ rest = args[3:]
 workloads = ["S2", "L2", "F3", "C3", "ALL"]
 if "--workloads" in rest:
     i = rest.index("--workloads"); workloads = rest[i + 1].split(","); rest = rest[:i] + rest[i + 2:]
-variants = rest or ["parse-only", "jsonld-store", "nt-store", "jsonld-bulk", "nt-bulk"]
+variants = rest or ["baseline-parse-only", "baseline-jsonld-store", "baseline-nt-store", "baseline-jsonld-bulk", "baseline-nt-bulk"]
 d = f"{Q}/data/watdiv/scale_{scale}/jsonld"
 qdir = f"{here}/queries/watdiv/s{scale}"
 files = sorted(f for f in os.listdir(qdir) if f.endswith(".sparql"))
@@ -21,7 +21,7 @@ def first(t): return [f"{qdir}/{f}" for f in files if f.startswith(t + "-")][:1]
 wl = {w: (sorted(f"{qdir}/{f}" for f in files) if w == "ALL" else first(w)) for w in workloads}
 wl = {w: q for w, q in wl.items() if q}
 bench = f"{here}/target/release/bench"
-def data(v): return f"{d}/dataset_docorder.nt" if v.startswith("nt") else f"{d}/dataset_flattened.jsonld"
+def data(v): return f"{d}/dataset_docorder.nt" if v.startswith("baseline-nt") else f"{d}/dataset_flattened.jsonld"
 def load1(): return os.getloadavg()[0]
 cpu = subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip()
 with open(out, "w", newline="") as fh:
@@ -34,8 +34,8 @@ with open(out, "w", newline="") as fh:
     for rep in range(reps):
         for v in variants:
             for name, qs in wl.items():
-                if v == "parse-only" and name != list(wl)[0]: continue   # no queries: one workload is enough
-                cmd = ["/usr/bin/time", "-l", bench, v, data(v)] + ([] if v == "parse-only" else qs)
+                if v == "baseline-parse-only" and name != list(wl)[0]: continue   # no queries: one workload is enough
+                cmd = ["/usr/bin/time", "-l", bench, v, data(v)] + ([] if v == "baseline-parse-only" else qs)
                 l1 = load1(); t = time.perf_counter()
                 p = subprocess.run(cmd, capture_output=True, text=True)
                 wall = time.perf_counter() - t
@@ -44,7 +44,7 @@ with open(out, "w", newline="") as fh:
                 rss = re.search(r"(\d+)\s+maximum resident set size", p.stderr)
                 line = p.stdout.strip().splitlines()[-1].split(",") if p.stdout.strip() else [""] * 7
                 line += [""] * (7 - len(line))
-                w.writerow([scale, rep, v, "none" if v == "parse-only" else name, 0 if v == "parse-only" else len(qs),
+                w.writerow([scale, rep, v, "none" if v == "baseline-parse-only" else name, 0 if v == "baseline-parse-only" else len(qs),
                             m.group(1) if m else f"{wall:.3f}", m.group(2) if m else "", m.group(3) if m else "",
                             f"{int(rss.group(1)) / 1048576:.1f}" if rss else "", *line[1:7], f"{l1:.2f}", err])
                 fh.flush()

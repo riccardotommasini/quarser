@@ -2,7 +2,7 @@
 //! One process per run (wall time and peak RSS are measured from outside); phase timers go to stdout as one CSV line.
 //!
 //! usage: bench VARIANT DATA [--rows] [Q.sparql ...]
-//!   VARIANT: parse-only | jsonld-store | nt-store (sequential inserts) | jsonld-bulk | nt-bulk (Oxigraph's bulk loader)
+//!   VARIANT: baseline-parse-only | baseline-jsonld-store | baseline-nt-store (sequential inserts) | baseline-jsonld-bulk | baseline-nt-bulk (Oxigraph's bulk loader)
 //!   --rows : print the sorted, rendered solutions of each query instead of the timing line (the correctness check)
 
 use oxigraph::io::RdfFormat;
@@ -112,15 +112,15 @@ fn main() {
     let (mut triples, mut parse_ms, mut load_ms) = (0u64, f64::NAN, f64::NAN);
     let mut store = None;
     match variant {
-        "parse-only" => {
+        "baseline-parse-only" => {
             let t = Instant::now();
             for q in JsonLdParser::new().for_reader(open()) { q.expect("parse"); triples += 1; }
             parse_ms = ms(t);
         }
-        "jsonld-store" | "nt-store" | "jsonld-bulk" | "nt-bulk" => {
+        "baseline-jsonld-store" | "baseline-nt-store" | "baseline-jsonld-bulk" | "baseline-nt-bulk" => {
             #[allow(unused_mut)]
             let mut s = Store::new().expect("store");
-            let format = if variant.starts_with("nt") { RdfFormat::NTriples } else { RdfFormat::JsonLd { profile: Default::default() } };
+            let format = if variant.starts_with("baseline-nt") { RdfFormat::NTriples } else { RdfFormat::JsonLd { profile: Default::default() } };
             let t = Instant::now();
             if variant.ends_with("-bulk") {
                 // Oxigraph's bulk loader (may use several threads); committed at the end
@@ -134,7 +134,7 @@ fn main() {
             triples = s.len().expect("len") as u64;
             store = Some(s);
         }
-        "push-jsonld" | "push-stock" => {
+        "quarser-push" | "baseline-push-crate" => {
             // step 2.1: no store; every query makes its own pass over the file, the pass answers it
             let (mut qms, mut cnt) = (Vec::new(), Vec::new());
             for q in queries {
@@ -144,7 +144,7 @@ fn main() {
                     Err(e) => { eprintln!("query error {q}: {e}"); cnt.push("error".to_string()); }
                     Ok(mut c) => {
                         let mut n = 0u64;
-                        if variant == "push-stock" {
+                        if variant == "baseline-push-crate" {
                             for quad in JsonLdParser::new().for_reader(open()) { c.push(&quad.expect("parse")); n += 1; }
                         } else {
                             for quad in oxjsonld_nodb::JsonLdParser::new().for_reader(open()) { c.push(&quad.expect("parse")); n += 1; }
