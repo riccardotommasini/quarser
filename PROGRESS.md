@@ -42,6 +42,23 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 - Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
 - Nothing was run after the removal.
 
+### 2026-12-23 · VM timings, steps 1, 2.1 and 2.2 (`results/vm377/`)
+
+- Run: `scripts/vm/run.sh` on `fama-384-24-512` (AMD EPYC 7443, 4 cores, 377 GB, Linux 6.8, Rust 1.100.1), tag `rust377`, project revision c32477c plus uncommitted skip work (the skip commit is `quarser-skip: property filter...`). Gate AGREE for 6 variants on both scales before any timing. 30 reps, fresh process each, warm cache, wall time from the driver clock, `/usr/bin/time -v` for RSS. 2,130 runs, 0 errors, load1 1.0 to 1.2 (our own run). Spread is wide (VM is virtualised and about 3 times slower than the M4 Max), medians below; ratios above 1.2 only.
+- Median wall, selective queries (S2, L2, F3), scale 1 / scale 10, peak RSS in brackets:
+
+  | variant | scale 1 | scale 10 |
+  | --- | --- | --- |
+  | `baseline-jsonld-store` | 530 ms (90 MB) | 5.1 to 5.5 s (899 MB) |
+  | `baseline-nt-store` | 355 ms (38 MB) | 3.8 s (355 MB) |
+  | `control-push-crate` | 413 ms (90 MB) | 3.4 s (776 MB) |
+  | `quarser-push` | 405 ms (90 MB) | 3.4 s (776 MB) |
+  | `quarser-skip` | 210 ms (34 MB) | 2.1 s (301 MB) |
+  | floors: read / tokenise / tokenise+expand / full parse | 18 / 70 / 285 / 394 ms | 107 / 607 / 2594 / 3276 ms |
+
+- Reading: `quarser-skip` is about 1.9 times faster than `quarser-push` at scale 1 and 1.6 times at scale 10, about 2.5 times faster than `baseline-jsonld-store` at both scales, and 1.8 times faster than `baseline-nt-store` at scale 10 (1.7 at scale 1), with 3 times less memory than `quarser-push` at scale 10. `quarser-push` equals `control-push-crate` (vendoring costs nothing). Still 3.5 times above the tokenise floor at scale 10, so about 1.5 s is spent on things other than tokenising: the per-node work (`@id` handling, key expansion, `@graph` and object states) that skipping does not yet avoid; that is the next target (star evaluation at node close, 2.3, or a cheaper key path). C3 (a larger join) keeps `quarser-skip` at 3.65 s against 4.3 s for push at scale 10, so the join/collection cost matters there.
+- Not yet: Java comparison on the same machine, WatDiv 100, non-WatDiv data, streaming profile.
+
 ### 2026-12-23 · Step 2.2: `quarser-skip` (selective parsing in the vendored expansion)
 
 - Policy decided with the user: well-formedness kept (skipped values are still tokenised by `json-event-parser`, so JSON syntax is checked everywhere; JSON-LD-level validity of skipped values, such as invalid IRIs in a skipped `@id`, is not checked: if the intended meaning of "well-formedness" was JSON-LD validity of the whole document, this needs revisiting), `@context` and `@type` before the data they affect, anything outside the supported subset refused.
