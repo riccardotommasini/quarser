@@ -42,6 +42,14 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 - Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
 - Nothing was run after the removal.
 
+### 2026-12-29 · VM timings with stream and filter-store variants (`results/vm377b/`, tag rust377b)
+
+- Run on the VM (tmux `rust2`, started 08:21, finished before 14:01): gate AGREE for all 10 gated variants at both scales; 3,210 timed runs, 0 errors, load1 1.0-1.4; 30 reps; all 15 variants rerun in one session (project revision at launch: the "VM run: include stream and filter-store variants" commit).
+- Medians, scale 1 / scale 10, S2 (L2/F3 equal within noise): baseline-jsonld-store 539 ms / 5.09 s (899 MB at scale 10); quarser-push 409 ms / 3.42 s; quarser-skip 207 ms / 2.10 s (301 MB); quarser-push-stream 195 ms / 1.93 s (13 MB); quarser-skip-stream 96 ms / 0.92 s (13 MB); baseline-filter-store 408 ms / 3.40 s; baseline-filter-store-skip-stream 111 ms / 0.94 s. Floors scale 10: read 120, tokenise 630, expand 2622, parse 3322 ms.
+- C3 (many matches) scale 10: jsonld-store 9.06 s, filter-store 7.42 s, quarser-push 4.40 s, skip 3.78 s, push-stream 2.97 s, skip-stream 2.48 s, filter-store-skip-stream 4.97 s.
+- ALL (26 queries sequentially, scale 1): jsonld-store 10.6 s, filter-store 15.6 s, quarser-push 8.1 s, skip 5.6 s, push-stream 5.7 s, skip-stream 4.4 s.
+- Limits: WatDiv only, context-free form; the stream profile relies on the late-@type rule valid only for an empty context.
+
 ### 2026-12-23 · Profile, streaming profile, filter baselines (laptop, protocol)
 
 - Profile of `quarser-skip` at scale 10 (macOS `sample`, 10 S2 passes, ~2,250 samples by top of stack): `JsonLdExpansionConverter::convert_event` 27 percent, JSON tokenising (`parse_next`, `apply_new_token`, `from_utf8`) about 26 percent, pushes on the 176-byte `JsonLdExpansionState` stack 12 percent, `to_owned_event` and event-buffer pushes 10 percent, malloc and free about 8 percent. The last two come from the default profile, which buffers every object as owned events to find a late `@context` ("even if it's at the end"), which is also where the memory goes.
