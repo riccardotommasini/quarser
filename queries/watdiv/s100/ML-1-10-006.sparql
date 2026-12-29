@@ -1,0 +1,12 @@
+SELECT ?v1 ?v2 ?v3 ?v4 ?v5 ?v6 ?v7 ?v8 ?v9 ?v10 WHERE {
+	<http://db.uwaterloo.ca/~galuc/wsdbm/User17031> <http://db.uwaterloo.ca/~galuc/wsdbm/friendOf> ?v1 .
+	?v1 <http://db.uwaterloo.ca/~galuc/wsdbm/makesPurchase> ?v2 .
+	?v2 <http://db.uwaterloo.ca/~galuc/wsdbm/purchaseFor> ?v3 .
+	?v3 <http://schema.org/author> ?v4 .
+	?v4 <http://db.uwaterloo.ca/~galuc/wsdbm/follows> ?v5 .
+	?v5 <http://db.uwaterloo.ca/~galuc/wsdbm/likes> ?v6 .
+	?v6 <http://purl.org/ontology/mo/artist> ?v7 .
+	?v7 <http://db.uwaterloo.ca/~galuc/wsdbm/friendOf> ?v8 .
+	?v8 <http://db.uwaterloo.ca/~galuc/wsdbm/likes> ?v9 .
+	?v9 <http://xmlns.com/foaf/homepage> ?v10 .
+}

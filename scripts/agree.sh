@@ -4,11 +4,13 @@
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 Q="${QUARSER:-$HOME/_Code/quarser}"; S="$1"; shift
 [ $# -eq 0 ] && set -- baseline-jsonld-store baseline-jsonld-bulk
-D="$Q/data/watdiv/scale_$S/jsonld"; B="$HERE/target/release/bench"
-QS=$(ls "$HERE/queries/watdiv/s$S"/*.sparql)
+DS="${DATASET:-watdiv}"   # watdiv | lubm (lubm: the materialised "inferred" files, one fixed query set for all scales)
+if [ "$DS" = lubm ]; then D="$Q/data/lubm/scale_$S/inferred"; QD="$HERE/queries/lubm"; else D="$Q/data/watdiv/scale_$S/jsonld"; QD="$HERE/queries/watdiv/s$S"; fi
+B="$HERE/target/release/bench"
+if [ -n "${GATEQ:-}" ]; then QS=$(for q in $GATEQ; do echo "$QD/$q.sparql"; done); else QS=$(ls "$QD"/*.sparql); fi   # GATEQ="S2-001 ...": a subset (for the big scales, where one pass per query is long)
 T="$(mktemp -d)"
 "$B" baseline-nt-store "$D/dataset_docorder.nt" --rows $QS > "$T/oracle" || exit 1
-echo "scale $S: oracle $(grep -c '^# /' "$T/oracle") queries, $(head -1 "$T/oracle")"
+echo "$DS scale $S: oracle $(grep -c '^# /' "$T/oracle") queries, $(head -1 "$T/oracle")"
 for v in "$@"; do
   case "$v" in baseline-nt*) F="$D/dataset_docorder.nt";; *) F="$D/dataset_flattened.jsonld";; esac   # N-Triples variants read the .nt file
   "$B" "$v" "$F" --rows $QS > "$T/$v" 2> "$T/$v.err"

@@ -38,7 +38,9 @@ def load(paths):
     if d.empty:
         return d
     d = d[d["error"].isna()].copy()
-    d["scale"] = d["scale"].astype(int)
+    if "dataset" not in d: d["dataset"] = "watdiv"
+    d["dataset"] = d["dataset"].fillna("watdiv")
+    d["scale"] = d["dataset"] + " " + d["scale"].astype(int).astype(str)   # label such as "watdiv 10" or "lubm 50"
     d["ms"] = d.get("wall_pc_s", d["wall_s"]).fillna(d["wall_s"]) * 1000
     d["rows_n"] = d["rows"].fillna("").map(lambda s: sum(int(x) for x in str(s).split(";") if x.isdigit()))
     d["qms"] = d["query_ms"].map(lambda s: sum(float(x) for x in str(s).split(";") if x not in ("", "nan")) if isinstance(s, str) else 0.0)
@@ -70,11 +72,13 @@ if hdr:
     st_.caption(hdr[0][2:].strip())
 
 tab_c, tab_f, tab_m, tab_b, tab_n, tab_r = st_.tabs(["Compare", "Pipeline floors", "Memory", "Break-even", "Numbers", "Running now"])
-scales = sorted(a.scale.unique())
+scales = sorted(a.scale.unique(), key=lambda x: (x.split()[0], int(x.split()[1])))
+SEL = {"watdiv": ["S2", "L2", "F3"], "lubm": ["Q1", "Q2", "Q9"]}   # the selective workloads of each dataset
+def sel(sc): return SEL[sc.split()[0]]
 
 with tab_c:
     c1, c2, c3 = st_.columns([1, 2, 1])
-    sc = c1.selectbox("Scale (WatDiv)", scales, index=len(scales) - 1, key="c_sc")
+    sc = c1.selectbox("Dataset and scale", scales, index=len(scales) - 1, key="c_sc")
     wls = [w for w in a[a.scale == sc].workload.unique() if w != "none"]
     wsel = c2.multiselect("Query", wls, default=[w for w in wls if w != "ALL"] or wls)
     logy = c3.checkbox("Log axis", False)
@@ -100,7 +104,7 @@ with tab_c:
             st_.caption(f"How many times faster than {ref} (above 1 = faster). Ratios under about 1.2 are within noise and should not be claimed.")
 
 with tab_f:
-    sc = st_.selectbox("Scale (WatDiv)", scales, index=len(scales) - 1, key="f_sc")
+    sc = st_.selectbox("Dataset and scale", scales, index=len(scales) - 1, key="f_sc")
     f = a[(a.scale == sc) & a.variant.isin(["baseline-read-only", "baseline-tokenise-only", "baseline-expand-only", "baseline-parse-only"])]
     if f.empty:
         st_.info("No floor runs in these files.")
@@ -108,7 +112,7 @@ with tab_f:
         m = dict(zip(f.variant, f.ms))
         tk = m.get("baseline-tokenise-only", 0); ex = m.get("baseline-expand-only", 0); pa = m.get("baseline-parse-only", 0); rd = m.get("baseline-read-only", 0)
         stages = pd.DataFrame([("read the bytes", rd), ("tokenise (JSON syntax)", max(tk - rd, 0)), ("expand (JSON-LD)", max(ex - tk, 0)), ("build quads", max(pa - ex, 0))], columns=["stage", "ms"])
-        sk = a[(a.scale == sc) & (a.variant == "quarser-skip") & a.workload.isin(["S2", "L2", "F3"])].ms.median()
+        sk = a[(a.scale == sc) & (a.variant == "quarser-skip") & a.workload.isin(sel(sc))].ms.median()
         st_.altair_chart(alt.Chart(stages).mark_bar().encode(x=alt.X("ms:Q", title="ms (stacked, cumulative stages of the stock parse)"), y=alt.Y("sum(ms):Q", stack=None, axis=None),
                          color=alt.Color("stage:N", sort=list(stages.stage), scale=alt.Scale(range=["#f2d7d5", "#e6b0aa", "#d98880", "#c0392b"]), legend=alt.Legend(title=None, orient="bottom")),
                          order=alt.Order("stage:N")).properties(height=60, width=900), width="content")
@@ -117,21 +121,21 @@ with tab_f:
                     f"{t(sk) if sk == sk else 'n/a'}: it cannot go below the tokenise line ({t(tk)}) because JSON syntax is still checked everywhere.")
 
 with tab_m:
-    sc = st_.selectbox("Scale (WatDiv)", scales, index=len(scales) - 1, key="m_sc")
-    q = a[(a.scale == sc) & a.workload.isin(["S2", "none"])].copy()
+    sc = st_.selectbox("Dataset and scale", scales, index=len(scales) - 1, key="m_sc")
+    q = a[(a.scale == sc) & a.workload.isin([sel(sc)[0], "none"])].copy()
     q["variant"] = pd.Categorical(q.variant, ORDER, ordered=True)
     st_.altair_chart(alt.Chart(q).mark_bar().encode(x=alt.X("variant:N", sort=ORDER, title=None), y=alt.Y("rss:Q", title="peak memory (MB)"),
                      color=alt.Color("variant:N", scale=alt.Scale(domain=ORDER, range=[COLOR[v] for v in ORDER]), legend=None), tooltip=["variant", "rss"]).properties(width=900, height=300), width="content")
     st_.caption("Peak resident memory of the process (S2 query for the query variants). The default JSON-LD profile buffers the document during expansion; tokenising alone streams.")
 
 with tab_b:
-    sc = st_.selectbox("Scale (WatDiv)", scales, index=len(scales) - 1, key="b_sc")
+    sc = st_.selectbox("Dataset and scale", scales, index=len(scales) - 1, key="b_sc")
     st_.write("Total time for **k queries over one file**. A store variant pays the load once, then each query costs its query time; "
               "a pushdown variant re-reads the file for every query.")
     ks = list(range(1, 51))
     rows = []
     for v in ["baseline-jsonld-store", "baseline-nt-store", "quarser-push", "quarser-skip", "quarser-skip-stream"]:
-        s_ = a[(a.scale == sc) & (a.variant == v) & a.workload.isin(["S2", "L2", "F3"])]
+        s_ = a[(a.scale == sc) & (a.variant == v) & a.workload.isin(sel(sc))]
         if s_.empty: continue
         wall, qms = s_.ms.median(), s_.qms.median()
         for k in ks:
@@ -151,12 +155,12 @@ with tab_b:
         st_.caption("Computed from the medians of S2, L2 and F3 (selective queries): load or one-pass wall time and in-process query time. A model, not a measurement of k-query runs; it ignores caching (the NoDB positional map and cache are meant to change this).")
 
 with tab_n:
-    sc = st_.selectbox("Scale (WatDiv)", scales, index=len(scales) - 1, key="n_sc")
+    sc = st_.selectbox("Dataset and scale", scales, index=len(scales) - 1, key="n_sc")
     n = a[a.scale == sc].copy()
     n["variant"] = pd.Categorical(n.variant, ORDER, ordered=True)
     tab = n.sort_values(["variant", "workload"]).assign(median=n.ms.round(1), min=n.lo.round(1), max=n.hi.round(1), rss_mb=n.rss.round(0))[["variant", "kind", "workload", "n", "median", "min", "max", "rss_mb", "rows"]]
     st_.dataframe(tab, hide_index=True, width="stretch", height=520)
-    st_.download_button("Download as CSV", tab.to_csv(index=False), f"qruster-results-s{sc}.csv")
+    st_.download_button("Download as CSV", tab.to_csv(index=False), f"qruster-results-{sc.replace(' ', '-')}.csv")
 
 with tab_r:
     import time

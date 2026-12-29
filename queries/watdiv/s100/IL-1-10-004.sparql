@@ -1,0 +1,12 @@
+SELECT ?v1 ?v2 ?v3 ?v4 ?v5 ?v6 ?v7 ?v8 ?v9 ?v10 WHERE {
+	<http://db.uwaterloo.ca/~galuc/wsdbm/User67186> <http://db.uwaterloo.ca/~galuc/wsdbm/follows> ?v1 .
+	?v1 <http://db.uwaterloo.ca/~galuc/wsdbm/likes> ?v2 .
+	?v2 <http://purl.org/stuff/rev#hasReview> ?v3 .
+	?v3 <http://purl.org/stuff/rev#reviewer> ?v4 .
+	?v4 <http://db.uwaterloo.ca/~galuc/wsdbm/friendOf> ?v5 .
+	?v5 <http://db.uwaterloo.ca/~galuc/wsdbm/makesPurchase> ?v6 .
+	?v6 <http://db.uwaterloo.ca/~galuc/wsdbm/purchaseFor> ?v7 .
+	?v7 <http://schema.org/author> ?v8 .
+	?v8 <http://purl.org/dc/terms/Location> ?v9 .
+	?v9 <http://www.geonames.org/ontology#parentCountry> ?v10 .
+}

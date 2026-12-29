@@ -10,9 +10,10 @@ with open(dst, "w", newline="") as fh:
     w = csv.writer(fh); w.writerow(["contender", "document", "bytes", "workload", "rep", "wall_ms", "jvm_ms", "rss_mb", "rows", "error"])
     for r in rows:
         doc = "dataset_docorder.nt" if r["variant"].startswith("baseline-nt") else "dataset_flattened.jsonld"
-        path = f"{root}/data/watdiv/scale_{r['scale']}/jsonld/{doc}"
+        ds = r.get("dataset") or "watdiv"
+        path = f"{root}/data/lubm/scale_{r['scale']}/inferred/{doc}" if ds == "lubm" else f"{root}/data/watdiv/scale_{r['scale']}/jsonld/{doc}"
         size = os.path.getsize(path) if os.path.exists(path) else ""
         n = sum(int(x) for x in r["rows"].split(";") if x.isdigit())
         wall = r.get("wall_pc_s") or r["wall_s"]
-        w.writerow([r["variant"], f"watdiv-s{r['scale']}/{doc}", size, r["workload"], r["rep"], f"{float(wall) * 1000:.1f}",
+        w.writerow([r["variant"], f"{ds}-s{r['scale']}/{doc}", size, r["workload"], r["rep"], f"{float(wall) * 1000:.1f}",
                     r["inproc_ms"], r["max_rss_mb"], n, r["error"]])

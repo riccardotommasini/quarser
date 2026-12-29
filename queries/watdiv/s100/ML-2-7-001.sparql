@@ -1,0 +1,9 @@
+SELECT ?v1 ?v2 ?v3 ?v4 ?v5 ?v6 ?v7 WHERE {
+	<http://db.uwaterloo.ca/~galuc/wsdbm/Retailer604> <http://schema.org/contactPoint> ?v1 .
+	?v1 <http://db.uwaterloo.ca/~galuc/wsdbm/likes> ?v2 .
+	?v2 <http://schema.org/author> ?v3 .
+	?v3 <http://db.uwaterloo.ca/~galuc/wsdbm/follows> ?v4 .
+	?v4 <http://db.uwaterloo.ca/~galuc/wsdbm/makesPurchase> ?v5 .
+	?v5 <http://db.uwaterloo.ca/~galuc/wsdbm/purchaseFor> ?v6 .
+	?v6 <http://ogp.me/ns#tag> ?v7 .
+}

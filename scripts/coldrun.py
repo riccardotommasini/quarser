@@ -15,8 +15,9 @@ if "--workloads" in rest:
     i = rest.index("--workloads"); workloads = rest[i + 1].split(","); rest = rest[:i] + rest[i + 2:]
 NOQ = {"baseline-parse-only", "baseline-read-only", "baseline-tokenise-only", "baseline-expand-only"}   # variants that take no query
 variants = rest or ["baseline-parse-only", "baseline-jsonld-store", "baseline-nt-store", "baseline-jsonld-bulk", "baseline-nt-bulk"]
-d = f"{Q}/data/watdiv/scale_{scale}/jsonld"
-qdir = f"{here}/queries/watdiv/s{scale}"
+DS = os.environ.get("DATASET", "watdiv")   # watdiv | lubm (materialised "inferred" files; one query set for every scale)
+d = f"{Q}/data/lubm/scale_{scale}/inferred" if DS == "lubm" else f"{Q}/data/watdiv/scale_{scale}/jsonld"
+qdir = f"{here}/queries/lubm" if DS == "lubm" else f"{here}/queries/watdiv/s{scale}"
 files = sorted(f for f in os.listdir(qdir) if f.endswith(".sparql"))
 def first(t): return [f"{qdir}/{f}" for f in files if f.startswith(t + "-")][:1]
 wl = {w: (sorted(f"{qdir}/{f}" for f in files) if w == "ALL" else first(w)) for w in workloads}
@@ -28,10 +29,10 @@ LINUX = platform.system() == "Linux"   # GNU time (-v) on Linux, BSD time (-l) o
 cpu = (next((l.split(":", 1)[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), "") if LINUX else
        subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True).stdout.strip())
 with open(out, "w", newline="") as fh:
-    fh.write(f"# machine: {platform.node()} {cpu}; {platform.platform()}; reps={reps}; scale={scale}; build: release, lto\n")
+    fh.write(f"# machine: {platform.node()} {cpu}; {platform.platform()}; reps={reps}; dataset={DS}; scale={scale}; build: release, lto\n")
     fh.write(f"# file cache: warm (the data file is read once before the first repetition); load average at start: {load1():.2f}\n")
     w = csv.writer(fh)
-    w.writerow(["scale", "rep", "variant", "workload", "queries", "wall_s", "wall_pc_s", "user_s", "sys_s", "max_rss_mb", "triples", "parse_ms", "load_ms", "query_ms", "rows", "inproc_ms", "load1", "error"])
+    w.writerow(["dataset", "scale", "rep", "variant", "workload", "queries", "wall_s", "wall_pc_s", "user_s", "sys_s", "max_rss_mb", "triples", "parse_ms", "load_ms", "query_ms", "rows", "inproc_ms", "load1", "error"])
     for v in variants:
         subprocess.run(["cat", data(v)], stdout=subprocess.DEVNULL)   # warm the file cache
     for rep in range(reps):
@@ -55,7 +56,7 @@ with open(out, "w", newline="") as fh:
                     rss_mb = f"{int(r.group(1)) / 1048576:.1f}" if r else ""
                 line = p.stdout.strip().splitlines()[-1].split(",") if p.stdout.strip() else [""] * 7
                 line += [""] * (7 - len(line))
-                w.writerow([scale, rep, v, "none" if v in NOQ else name, 0 if v in NOQ else len(qs),
+                w.writerow([DS, scale, rep, v, "none" if v in NOQ else name, 0 if v in NOQ else len(qs),
                             real_s, f"{wall:.4f}", user_s, sys_s, rss_mb, *line[1:7], f"{l1:.2f}", err])
                 fh.flush()
     print(f"rep {rep + 1}/{reps} done", flush=True)   # the viewer's run-status panel reads this line

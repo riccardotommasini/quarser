@@ -1,0 +1,11 @@
+SELECT ?v1 ?v2 ?v3 ?v4 ?v5 ?v6 ?v7 ?v8 ?v9 WHERE {
+	<http://db.uwaterloo.ca/~galuc/wsdbm/Retailer44> <http://schema.org/contactPoint> ?v1 .
+	?v1 <http://db.uwaterloo.ca/~galuc/wsdbm/friendOf> ?v2 .
+	?v2 <http://db.uwaterloo.ca/~galuc/wsdbm/likes> ?v3 .
+	?v3 <http://purl.org/stuff/rev#hasReview> ?v4 .
+	?v4 <http://purl.org/stuff/rev#reviewer> ?v5 .
+	?v5 <http://db.uwaterloo.ca/~galuc/wsdbm/makesPurchase> ?v6 .
+	?v6 <http://db.uwaterloo.ca/~galuc/wsdbm/purchaseFor> ?v7 .
+	?v7 <http://purl.org/stuff/rev#hasReview> ?v8 .
+	?v8 <http://purl.org/stuff/rev#title> ?v9 .
+}
