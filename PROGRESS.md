@@ -42,6 +42,12 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 - Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
 - Nothing was run after the removal.
 
+### 2026-12-30 · VM run in progress: LUBM and WatDiv 100 (tag rust377c, not yet read)
+
+- Launched 2026-12-29 on the VM (tmux `rust3`, `scripts/vm/run-big.sh`, revision a5012d6). Gate: LUBM scales 1, 10, 25, 50 passed for 9 variants each (38 AGREE, 0 DIFFER, `log-rust377c-gate.txt` on the VM); WatDiv 100 gate (9 queries only) re-run in `log-rust377c-gate-2.txt`.
+- Timings planned: LUBM Q1-Q14 each as its own workload (+ ALL at scale 1), 30 reps at scales 1 and 10, 5 reps at LUBM 25, 50 and WatDiv 100 (S2, L2, F3, C3; C3 has 423,916 rows); bulk-loader variants left out at the big scales. Estimated 15 h. WatDiv 50 does not exist in the data.
+- Results to copy to `results/vm377c/` when `.done-watdiv100-rust377c` appears. Nothing here has been measured yet.
+
 ### 2026-12-29 · VM timings with stream and filter-store variants (`results/vm377b/`, tag rust377b)
 
 - Run on the VM (tmux `rust2`, started 08:21, finished before 14:01): gate AGREE for all 10 gated variants at both scales; 3,210 timed runs, 0 errors, load1 1.0-1.4; 30 reps; all 15 variants rerun in one session (project revision at launch: the "VM run: include stream and filter-store variants" commit).
