@@ -5,7 +5,7 @@ HERE="$(cd "$(dirname "$0")/.." && pwd)"
 Q="${QUARSER:-$HOME/_Code/quarser}"; S="$1"; shift
 [ $# -eq 0 ] && set -- baseline-jsonld-store baseline-jsonld-bulk
 DS="${DATASET:-watdiv}"   # watdiv | lubm (lubm: the materialised "inferred" files, one fixed query set for all scales)
-if [ "$DS" = lubm ]; then D="$Q/data/lubm/scale_$S/inferred"; QD="$HERE/queries/lubm"; else D="$Q/data/watdiv/scale_$S/jsonld"; QD="$HERE/queries/watdiv/s$S"; fi
+if [ "$DS" = lubm ]; then D="$Q/data/lubm/scale_$S/inferred"; QD="$HERE/queries/lubm"; else D="$Q/data/watdiv/scale_$S/jsonld"; [ -d "$D" ] || D="$HERE/data-extra/watdiv/scale_$S/jsonld"; QD="$HERE/queries/watdiv/s$S"; fi
 B="$HERE/target/release/bench"
 if [ -n "${GATEQ:-}" ]; then QS=$(for q in $GATEQ; do echo "$QD/$q.sparql"; done); else QS=$(ls "$QD"/*.sparql); fi   # GATEQ="S2-001 ...": a subset (for the big scales, where one pass per query is long)
 T="$(mktemp -d)"

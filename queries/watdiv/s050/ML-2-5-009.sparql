@@ -1,0 +1,7 @@
+SELECT ?v1 ?v2 ?v3 ?v4 ?v5 WHERE {
+	<http://db.uwaterloo.ca/~galuc/wsdbm/Retailer594> <http://schema.org/contactPoint> ?v1 .
+	?v1 <http://db.uwaterloo.ca/~galuc/wsdbm/follows> ?v2 .
+	?v2 <http://db.uwaterloo.ca/~galuc/wsdbm/friendOf> ?v3 .
+	?v3 <http://purl.org/dc/terms/Location> ?v4 .
+	?v4 <http://www.geonames.org/ontology#parentCountry> ?v5 .
+}

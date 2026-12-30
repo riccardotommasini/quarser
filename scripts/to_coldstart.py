@@ -12,6 +12,7 @@ with open(dst, "w", newline="") as fh:
         doc = "dataset_docorder.nt" if r["variant"].startswith("baseline-nt") else "dataset_flattened.jsonld"
         ds = r.get("dataset") or "watdiv"
         path = f"{root}/data/lubm/scale_{r['scale']}/inferred/{doc}" if ds == "lubm" else f"{root}/data/watdiv/scale_{r['scale']}/jsonld/{doc}"
+        if not os.path.exists(path): path = f"{os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}/data-extra/{ds}/scale_{r['scale']}/jsonld/{doc}"
         size = os.path.getsize(path) if os.path.exists(path) else ""
         n = sum(int(x) for x in r["rows"].split(";") if x.isdigit())
         wall = r.get("wall_pc_s") or r["wall_s"]

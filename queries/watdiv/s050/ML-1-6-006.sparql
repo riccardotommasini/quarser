@@ -1,0 +1,8 @@
+SELECT ?v1 ?v2 ?v3 ?v4 ?v5 ?v6 WHERE {
+	<http://db.uwaterloo.ca/~galuc/wsdbm/User28335> <http://db.uwaterloo.ca/~galuc/wsdbm/friendOf> ?v1 .
+	?v1 <http://db.uwaterloo.ca/~galuc/wsdbm/likes> ?v2 .
+	?v2 <http://schema.org/author> ?v3 .
+	?v3 <http://db.uwaterloo.ca/~galuc/wsdbm/makesPurchase> ?v4 .
+	?v4 <http://db.uwaterloo.ca/~galuc/wsdbm/purchaseFor> ?v5 .
+	?v5 <http://schema.org/contentRating> ?v6 .
+}

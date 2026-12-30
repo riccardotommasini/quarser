@@ -19,6 +19,7 @@ NOQ = {"baseline-parse-only", "baseline-read-only", "baseline-tokenise-only", "b
 variants = rest or ["baseline-parse-only", "baseline-jsonld-store", "baseline-nt-store", "baseline-jsonld-bulk", "baseline-nt-bulk"]
 DS = os.environ.get("DATASET", "watdiv")   # watdiv | lubm (materialised "inferred" files; one query set for every scale)
 d = f"{Q}/data/lubm/scale_{scale}/inferred" if DS == "lubm" else f"{Q}/data/watdiv/scale_{scale}/jsonld"
+if not os.path.isdir(d): d = f"{here}/data-extra/{DS}/scale_{scale}/" + ("inferred" if DS == "lubm" else "jsonld")   # data generated here (not in the Quarser tree), e.g. WatDiv 50
 qdir = f"{here}/queries/lubm" if DS == "lubm" else f"{here}/queries/watdiv/s{scale}"
 files = sorted(f for f in os.listdir(qdir) if f.endswith(".sparql"))
 def first(t): return [f"{qdir}/{f}" for f in files if f.startswith(t + "-")][:1]
