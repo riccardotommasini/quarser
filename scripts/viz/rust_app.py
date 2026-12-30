@@ -71,7 +71,7 @@ hdr = [l for p in sel[:1] for l in open(p) if l.startswith("# machine")]
 if hdr:
     st_.caption(hdr[0][2:].strip())
 
-tab_c, tab_f, tab_m, tab_b, tab_n, tab_r = st_.tabs(["Compare", "Pipeline floors", "Memory", "Break-even", "Numbers", "Running now"])
+tab_c, tab_sc, tab_f, tab_m, tab_b, tab_n, tab_r = st_.tabs(["Compare", "Scaling", "Pipeline floors", "Memory", "Break-even", "Numbers", "Running now"])
 scales = sorted(a.scale.unique(), key=lambda x: (x.split()[0], int(x.split()[1])))
 SEL = {"watdiv": ["S2", "L2", "F3"], "lubm": ["Q1", "Q2", "Q9"]}   # the selective workloads of each dataset
 def sel(sc): return SEL[sc.split()[0]]
@@ -102,6 +102,49 @@ with tab_c:
         if ref in r:
             st_.dataframe((r[ref].values[:, None] / r).round(2).rename_axis(None), width="stretch")
             st_.caption(f"How many times faster than {ref} (above 1 = faster). Ratios under about 1.2 are within noise and should not be claimed.")
+
+with tab_sc:
+    s1, s2, s3 = st_.columns([1, 2, 1])
+    dsets = sorted({x.split()[0] for x in scales})
+    ds = s1.selectbox("Dataset", dsets, index=len(dsets) - 1, key="s_ds")
+    dscales = [x for x in scales if x.startswith(ds + " ")]
+    sel_ds = SEL[ds]
+    wl_all = sorted({w for w in a[a.scale.isin(dscales)].workload.unique() if w != "none"}, key=lambda w: (w == "ALL", len(w), w))
+    choice = s2.selectbox("Query", [f"selective: median of {', '.join(sel_ds)}"] + wl_all, key="s_q")
+    logy_s = s3.checkbox("Log axis", True, key="s_log")
+    floors = st_.checkbox("Include the pipeline floors (read, tokenise, expand, parse)", False, key="s_fl")
+    z = a[a.scale.isin(dscales)].copy()
+    if choice.startswith("selective"):
+        q = z[z.workload.isin(sel_ds)].groupby(["scale", "variant"]).agg(ms=("ms", "median"), lo=("lo", "min"), hi=("hi", "max"), rss=("rss", "median"), n=("n", "sum")).reset_index()
+    else:
+        q = z[z.workload == choice][["scale", "variant", "ms", "lo", "hi", "rss", "n"]].copy()
+    if floors:
+        q = pd.concat([q, z[z.workload == "none"][["scale", "variant", "ms", "lo", "hi", "rss", "n"]]], ignore_index=True)
+    pv = [v for v in ORDER if v in set(q.variant) and (floors or not v.endswith("-only"))]
+    pick_s = st_.multiselect("Variants", pv, default=pv, key="s_v")
+    q = q[q.variant.isin(pick_s)].copy()
+    if q.empty:
+        st_.info("Nothing to show.")
+    else:
+        q["size"] = q.scale.map(lambda x: int(x.split()[1]))
+        q["label"] = q.ms.map(t)
+        order = [str(x) for x in sorted(q["size"].unique())]
+        q["size"] = q["size"].astype(str)
+        xt = {"watdiv": "WatDiv scale", "lubm": "LUBM universities"}[ds]
+        ch = alt.Chart(q).mark_bar().encode(
+            x=alt.X("size:O", sort=order, title=xt, axis=alt.Axis(labelAngle=0)),
+            xOffset=alt.XOffset("variant:N", sort=ORDER),
+            y=alt.Y("ms:Q", title="median wall time (ms)", scale=alt.Scale(type="log" if logy_s else "linear")),
+            color=alt.Color("variant:N", scale=alt.Scale(domain=ORDER, range=[COLOR[v] for v in ORDER]), legend=alt.Legend(title=None, orient="bottom", columns=4)),
+            tooltip=["variant", "size", "label", alt.Tooltip("lo:Q", title="min ms", format=".0f"), alt.Tooltip("hi:Q", title="max ms", format=".0f"),
+                     alt.Tooltip("rss:Q", title="peak MB", format=".0f"), "n"]).properties(width=900, height=420)
+        st_.altair_chart(ch, width="content")
+        st_.caption("One bar per variant and scale: median wall time of a fresh process (parse or load included). Scales with fewer bars lack a variant "
+                    "(the bulk-loader variants were run only at the smaller scales). Repetitions: 30 at the small scales, 3 to 5 at the largest. "
+                    "Where several result files cover one scale the runs are pooled. Hover for min, max and peak memory.")
+        tb = q.pivot_table(index="variant", columns="size", values="ms", aggfunc="first").reindex(columns=order)
+        tb = tb.reindex([v for v in ORDER if v in tb.index]).round(0)
+        st_.dataframe(tb, width="stretch")
 
 with tab_f:
     sc = st_.selectbox("Dataset and scale", scales, index=len(scales) - 1, key="f_sc")
