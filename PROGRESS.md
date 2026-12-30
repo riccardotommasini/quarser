@@ -6,10 +6,12 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 
 ## Next steps
 
-- [x] (done 2026-12-23) Step 2.1: vendor `oxjsonld 0.2.8` as `crates/oxjsonld-nodb` (import commit first, then our changes), compile the BGP with `spargebra`, feed matchers from the event stream at node close. Success: the `scripts/agree.sh` gate passes on both scales with no store built.
-- [ ] Step 2.2: selective tokenizing (skip values of predicates the query does not name). Success: gate passes; parse time below the 93 ms (scale 1) and 988 ms (scale 10) `baseline-parse-only` floor, or a stated reason why not.
-- [ ] Step 3: the matrix of parser × evaluation (filter-then-Oxigraph baseline).
-- [ ] Re-run the step 1 timings on a quiet machine (load average was 3 to 17) and with wall time from the driver's own clock (`/usr/bin/time` reports 10 ms steps).
+- [x] (done) Steps 2.1, 2.2 (skipping, streaming) and 3 (filter-then-Oxigraph baseline); VM timings on WatDiv 1, 10, 100 and LUBM 1, 10, 25, 50 (`results/vm377*`).
+- [ ] One shared pass for several queries over one file (the Java `ALL14` idea). Success: LUBM 1 `ALL` (14 queries) below the 945 ms of `baseline-jsonld-store`, same rows as the oracle.
+- [ ] Positional map and cache, so repeated queries on one file get cheaper. Success: a measured k-query curve, not the modelled one in the viewer.
+- [ ] Real JSON-LD (Common Crawl pages with a local schema.org context) to test the refusals and the late-`@type` rule outside context-free files.
+- [ ] Java comparison, by trend only (user, 2026-12-30: absolute numbers across Java and Rust are not comparable): do the ratios between neighbouring variants and their change with scale point the same way in both implementations? Uses the existing Java results; no new Java runs unless needed.
+- [ ] Viewer: choose dataset first, per-query speed-up table.
 
 ## Blockers and open decisions
 
