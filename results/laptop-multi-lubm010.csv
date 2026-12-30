@@ -1,0 +1,13 @@
+# machine: rum11-8582l.eu.seb.com Apple M4 Max; macOS-27.0.1-arm64-arm-64bit-Mach-O; reps=10; dataset=lubm; scale=010; build: release, lto
+# file cache: warm (the data file is read once before the first repetition); load average at start: 2.05
+dataset,scale,rep,variant,workload,queries,wall_s,wall_pc_s,user_s,sys_s,max_rss_mb,triples,parse_ms,load_ms,query_ms,rows,inproc_ms,load1,error
+lubm,010,0,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0037,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+lubm,010,1,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0033,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+lubm,010,2,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0036,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+lubm,010,3,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0035,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+lubm,010,4,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0033,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+lubm,010,5,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0037,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1573248  peak memory footprint
+lubm,010,6,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0037,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+lubm,010,7,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0033,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+lubm,010,8,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0035,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+lubm,010,9,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,14,0.00,0.0033,0.00,0.00,2.1,,,,,,,2.05,exit 2:              1589656  peak memory footprint

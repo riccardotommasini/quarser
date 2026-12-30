@@ -15,7 +15,7 @@ RES = Path(os.environ.get("QRUSTER_RESULTS") or next((p for p in (ROOT / "bench-
 st_.set_page_config(page_title="Quarser in Rust: results", layout="wide")
 st_.markdown("<style>.block-container{max-width:1250px;padding-top:2rem}</style>", unsafe_allow_html=True)
 
-COLOR = {"quarser-skip-stream": "#073b73", "quarser-skip": "#0b5cad", "quarser-push-stream": "#3b8bd9", "quarser-push": "#7fb2e8", "control-push-crate": "#9fb3c8",
+COLOR = {"quarser-multi-skip-stream": "#021f40", "quarser-skip-stream": "#073b73", "quarser-skip": "#0b5cad", "quarser-push-stream": "#3b8bd9", "quarser-push": "#7fb2e8", "control-push-crate": "#9fb3c8",
          "baseline-filter-store-skip-stream": "#a0612a", "baseline-filter-store": "#c68642",
          "baseline-jsonld-store": "#8a8a8a", "baseline-jsonld-bulk": "#b5b5b5", "baseline-nt-store": "#e08a1e", "baseline-nt-bulk": "#f0c27b",
          "baseline-parse-only": "#c0392b", "baseline-expand-only": "#d98880", "baseline-tokenise-only": "#e6b0aa", "baseline-read-only": "#f2d7d5"}

@@ -1,0 +1,8 @@
+# machine: rum11-8582l.eu.seb.com Apple M4 Max; macOS-27.0.1-arm64-arm-64bit-Mach-O; reps=5; dataset=watdiv; scale=010; build: release, lto
+# file cache: warm (the data file is read once before the first repetition); load average at start: 2.05
+dataset,scale,rep,variant,workload,queries,wall_s,wall_pc_s,user_s,sys_s,max_rss_mb,triples,parse_ms,load_ms,query_ms,rows,inproc_ms,load1,error
+watdiv,010,0,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,93,0.00,0.0038,0.00,0.00,2.2,,,,,,,2.05,exit 2:              1606040  peak memory footprint
+watdiv,010,1,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,93,0.00,0.0036,0.00,0.00,2.2,,,,,,,2.05,exit 2:              1606040  peak memory footprint
+watdiv,010,2,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,93,0.00,0.0039,0.00,0.00,2.2,,,,,,,2.05,exit 2:              1589656  peak memory footprint
+watdiv,010,3,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,93,0.00,0.0036,0.00,0.00,2.2,,,,,,,2.05,exit 2:              1606040  peak memory footprint
+watdiv,010,4,baseline-jsonld-store baseline-nt-store quarser-skip-stream quarser-multi-skip-stream,ALL,93,0.00,0.0034,0.00,0.00,2.2,,,,,,,2.05,exit 2:              1606040  peak memory footprint

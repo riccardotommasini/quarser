@@ -186,6 +186,50 @@ fn main() {
             if !rows { println!("{variant},{triples},NaN,NaN,{},{},{:.2}", qms.join(";"), cnt.join(";"), ms(t0)); }
             return;
         }
+        "quarser-multi-skip-stream" => {
+            // all queries in ONE pass: the property filter is the union of the queries' predicates, every parsed quad is routed to the
+            // queries that read its predicate. Same parser as quarser-skip-stream; with one query it is the same run.
+            let t = Instant::now();
+            let mut cs: Vec<Option<pushdown::Compiled>> = Vec::new();
+            let mut route: std::collections::HashMap<String, Vec<usize>> = std::collections::HashMap::new();
+            let mut union: std::collections::HashSet<String> = std::collections::HashSet::new();
+            for (i, q) in queries.iter().enumerate() {
+                let text = std::fs::read_to_string(q).expect("read query");
+                match pushdown::Compiled::compile(&text) {
+                    Ok(c) => { for p in c.predicates() { route.entry(p.clone()).or_default().push(i); union.insert(p); } cs.push(Some(c)); }
+                    Err(e) => { eprintln!("query error {q}: {e}"); cs.push(None); }
+                }
+            }
+            let parser = oxjsonld_nodb::JsonLdParser::new().with_profile(oxjsonld_nodb::JsonLdProfile::Streaming).with_late_type().with_property_filter(union);
+            let mut failed = None;
+            let mut n = 0u64;
+            for quad in parser.for_reader(open()) {
+                match quad {
+                    Ok(quad) => { n += 1; if let Some(ix) = route.get(quad.predicate.as_str()) { for &i in ix { if let Some(c) = cs[i].as_mut() { c.push(&quad); } } } }
+                    Err(e) => { failed = Some(e.to_string()); break; }
+                }
+            }
+            let pass_ms = ms(t);
+            triples = n;
+            let (mut qms, mut cnt) = (Vec::new(), Vec::new());
+            for (i, c) in cs.into_iter().enumerate() {
+                let tq = Instant::now();
+                match (c, &failed) {
+                    (Some(_), Some(e)) => { eprintln!("query error {}: {e}", queries[i]); cnt.push("error".to_string()); }
+                    (None, _) => cnt.push("error".to_string()),
+                    (Some(c), None) => {
+                        let mut out: Vec<String> = c.finish().iter().map(|r| r.iter().map(render).collect::<Vec<_>>().join("\t")).collect();
+                        out.sort();
+                        if rows { if i == 0 { println!("# triples {n}"); } println!("# {} {}", queries[i], out.len()); for l in &out { println!("{l}"); } }
+                        cnt.push(out.len().to_string());
+                    }
+                }
+                // the first query carries the shared pass, the others only their own join
+                qms.push(format!("{:.2}", ms(tq) + if i == 0 { pass_ms } else { 0.0 }));
+            }
+            if !rows { println!("{variant},{triples},NaN,NaN,{},{},{:.2}", qms.join(";"), cnt.join(";"), ms(t0)); }
+            return;
+        }
         "quarser-push" | "quarser-skip" | "quarser-push-stream" | "quarser-skip-stream" | "control-push-crate" => {
             // step 2.1: no store; every query makes its own pass over the file, the pass answers it
             let (mut qms, mut cnt) = (Vec::new(), Vec::new());
