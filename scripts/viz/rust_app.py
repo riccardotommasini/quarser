@@ -79,7 +79,7 @@ def sel(sc): return SEL[sc.split()[0]]
 with tab_c:
     c1, c2, c3 = st_.columns([1, 2, 1])
     sc = c1.selectbox("Dataset and scale", scales, index=len(scales) - 1, key="c_sc")
-    wls = [w for w in a[a.scale == sc].workload.unique() if w != "none"]
+    wls = sorted([w for w in a[a.scale == sc].workload.unique() if w != "none"], key=lambda w: (w == "ALL", len(w), w))   # Q1, Q2, ..., Q14, ALL
     wsel = c2.multiselect("Query", wls, default=[w for w in wls if w != "ALL"] or wls)
     logy = c3.checkbox("Log axis", False)
     vs = [v for v in ORDER if v in set(a.variant) and a[(a.scale == sc) & (a.variant == v) & (a.workload != "none")].shape[0]]
@@ -95,7 +95,7 @@ with tab_c:
         bars = base.mark_bar().encode(y=y, tooltip=["variant", "workload", "label", alt.Tooltip("lo:Q", title="min ms", format=".0f"), alt.Tooltip("hi:Q", title="max ms", format=".0f"), "n"])
         rule = base.mark_rule(color="#333333").encode(y="lo:Q", y2="hi:Q")
         text = base.mark_text(baseline="bottom", dy=-4, fontSize=10, fontWeight="bold").encode(y="ms:Q", text="label:N")
-        st_.altair_chart(alt.layer(bars, rule, text).properties(width=95 * max(1, len(pick)), height=300).facet(facet=alt.Facet("workload:N", title=None), columns=2), width="content")
+        st_.altair_chart(alt.layer(bars, rule, text).properties(width=420, height=260).facet(facet=alt.Facet("workload:N", title=None, sort=wsel), columns=2), width="content")
         st_.caption("Bar = median of the repetitions, whisker = min to max. Each run is a fresh process (parse or load included).")
         ref = st_.selectbox("Speed-up against", [v for v in pick] or pick, index=pick.index("baseline-jsonld-store") if "baseline-jsonld-store" in pick else 0)
         r = x.pivot_table(index="workload", columns="variant", values="ms", aggfunc="first")
