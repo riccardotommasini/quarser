@@ -44,6 +44,14 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 - Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
 - Nothing was run after the removal.
 
+### 2026-12-30 · WatDiv 50: data, check and VM timings (`results/vm377d/`)
+
+- Data: generated here with the Quarser tree's built WatDiv 0.6 binary (output redirected to `data-extra/`, nothing written into the Quarser tree), converted with the compiled Java `RdfToJsonLd` and `OrderedNTriples` classes. The current converter writes `@type` right after `@id`, unlike the existing WatDiv files (`@type` last), so `scripts/types_last.py` moves it to the end. 5,477,432 triples, 260,985 nodes, flattened file 705 MB.
+- Correctness: on the VM and locally, 8 queries, 9 variants, all AGREE with the oracle before any timing.
+- Timing (VM, revision `d310364`, run `rust377d`, 10 reps, 400 runs, 0 errors, load about 1.0): speed-up of `quarser-skip-stream` over `baseline-jsonld-store` is 7.4x (L2), 7.3x (S2), 6.0x (F3), 4.0x (C3, 218,905 rows). Peak memory: store 4.5 GB; skip-stream 12 MB (L2), 47 MB (S2), 122 MB (F3), 1.7 GB (C3). `baseline-filter-store-skip-stream` is within noise of skip-stream except on C3 (1.9x only). `quarser-push-stream` 3.1 to 4.0x. Floors: read 0.49 s, tokenise 2.7 s, expand 11.1 s, parse 14.1 s.
+- Reading: the trend matches scales 10 and 100 (4 to 8x on selective queries); no new effect at scale 50. Only 4 workloads timed, so no claim about all queries.
+- Limits: same as before (context-free `@type`-last files; 10 reps; 8 of about 121 frozen queries checked).
+
 ### 2026-12-30 · `quarser-multi-skip-stream`: several queries in one pass (laptop)
 
 - Added the variant in `crates/bench/src/main.rs`: queries are compiled once, the property filter of the vendored streaming parser is the union of their predicates, each parsed quad is routed (hash on the predicate) to the queries that read it, one hash join per query at the end. The first query's time carries the shared pass. Gate: AGREE with the oracle on LUBM 1 and 10 (14 queries each) and WatDiv 1 and 10 (26 and 93 queries); `# triples` is excluded as for the other skip variants.
