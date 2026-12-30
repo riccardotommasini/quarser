@@ -80,7 +80,8 @@ with tab_c:
     c1, c2, c3 = st_.columns([1, 2, 1])
     sc = c1.selectbox("Dataset and scale", scales, index=len(scales) - 1, key="c_sc")
     wls = sorted([w for w in a[a.scale == sc].workload.unique() if w != "none"], key=lambda w: (w == "ALL", len(w), w))   # Q1, Q2, ..., Q14, ALL
-    wsel = c2.multiselect("Query", wls, default=[w for w in wls if w != "ALL"] or wls)
+    allc = c2.checkbox("All queries", False, key="c_all")
+    wsel = wls if allc else c2.multiselect("Query", wls, default=[w for w in wls if w != "ALL"] or wls)
     logy = c3.checkbox("Log axis", False)
     vs = [v for v in ORDER if v in set(a.variant) and a[(a.scale == sc) & (a.variant == v) & (a.workload != "none")].shape[0]]
     pick = st_.multiselect("Variants", vs, default=vs)
@@ -95,7 +96,7 @@ with tab_c:
         bars = base.mark_bar().encode(y=y, tooltip=["variant", "workload", "label", alt.Tooltip("lo:Q", title="min ms", format=".0f"), alt.Tooltip("hi:Q", title="max ms", format=".0f"), "n"])
         rule = base.mark_rule(color="#333333").encode(y="lo:Q", y2="hi:Q")
         text = base.mark_text(baseline="bottom", dy=-4, fontSize=10, fontWeight="bold").encode(y="ms:Q", text="label:N")
-        st_.altair_chart(alt.layer(bars, rule, text).properties(width=420, height=260).facet(facet=alt.Facet("workload:N", title=None, sort=wsel), columns=2), width="content")
+        st_.altair_chart(alt.layer(bars, rule, text).properties(width=300, height=220).facet(facet=alt.Facet("workload:N", title=None, sort=wsel), columns=3), width="content")
         st_.caption("Bar = median of the repetitions, whisker = min to max. Each run is a fresh process (parse or load included).")
         ref = st_.selectbox("Speed-up against", [v for v in pick] or pick, index=pick.index("baseline-jsonld-store") if "baseline-jsonld-store" in pick else 0)
         r = x.pivot_table(index="workload", columns="variant", values="ms", aggfunc="first")
@@ -110,16 +111,23 @@ with tab_sc:
     dscales = [x for x in scales if x.startswith(ds + " ")]
     sel_ds = SEL[ds]
     wl_all = sorted({w for w in a[a.scale.isin(dscales)].workload.unique() if w != "none"}, key=lambda w: (w == "ALL", len(w), w))
-    choice = s2.selectbox("Query", [f"selective: median of {', '.join(sel_ds)}"] + wl_all, key="s_q")
+    SELM = f"selective: median of {', '.join(sel_ds)}"
+    allq = s2.checkbox("All queries", False, key="s_allq")
+    choices = [SELM] + wl_all if allq else s2.multiselect("Queries", [SELM] + wl_all, default=[SELM], key="s_q")
     logy_s = s3.checkbox("Log axis", True, key="s_log")
     floors = st_.checkbox("Include the pipeline floors (read, tokenise, expand, parse)", False, key="s_fl")
     z = a[a.scale.isin(dscales)].copy()
-    if choice.startswith("selective"):
-        q = z[z.workload.isin(sel_ds)].groupby(["scale", "variant"]).agg(ms=("ms", "median"), lo=("lo", "min"), hi=("hi", "max"), rss=("rss", "median"), n=("n", "sum")).reset_index()
-    else:
-        q = z[z.workload == choice][["scale", "variant", "ms", "lo", "hi", "rss", "n"]].copy()
-    if floors:
-        q = pd.concat([q, z[z.workload == "none"][["scale", "variant", "ms", "lo", "hi", "rss", "n"]]], ignore_index=True)
+    cols = ["scale", "variant", "ms", "lo", "hi", "rss", "n"]
+    parts = []
+    for choice in choices:
+        if choice == SELM:
+            part = z[z.workload.isin(sel_ds)].groupby(["scale", "variant"]).agg(ms=("ms", "median"), lo=("lo", "min"), hi=("hi", "max"), rss=("rss", "median"), n=("n", "sum")).reset_index()
+        else:
+            part = z[z.workload == choice][cols].copy()
+        parts.append(part.assign(panel="selective (median)" if choice == SELM else choice))
+    q = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=cols + ["panel"])
+    if floors and not q.empty:
+        q = pd.concat([q, z[z.workload == "none"][cols].assign(panel="floors (no query)")], ignore_index=True)
     pv = [v for v in ORDER if v in set(q.variant) and (floors or not v.endswith("-only"))]
     pick_s = st_.multiselect("Variants", pv, default=pv, key="s_v")
     q = q[q.variant.isin(pick_s)].copy()
@@ -131,19 +139,23 @@ with tab_sc:
         order = [str(x) for x in sorted(q["size"].unique())]
         q["size"] = q["size"].astype(str)
         xt = {"watdiv": "WatDiv scale", "lubm": "LUBM universities"}[ds]
+        npan = q.panel.nunique()
         ch = alt.Chart(q).mark_bar().encode(
             x=alt.X("size:O", sort=order, title=xt, axis=alt.Axis(labelAngle=0)),
             xOffset=alt.XOffset("variant:N", sort=ORDER),
             y=alt.Y("ms:Q", title="median wall time (ms)", scale=alt.Scale(type="log" if logy_s else "linear")),
             color=alt.Color("variant:N", scale=alt.Scale(domain=ORDER, range=[COLOR[v] for v in ORDER]), legend=alt.Legend(title=None, orient="bottom", columns=4)),
-            tooltip=["variant", "size", "label", alt.Tooltip("lo:Q", title="min ms", format=".0f"), alt.Tooltip("hi:Q", title="max ms", format=".0f"),
-                     alt.Tooltip("rss:Q", title="peak MB", format=".0f"), "n"]).properties(width=900, height=420)
+            tooltip=["variant", "panel", "size", "label", alt.Tooltip("lo:Q", title="min ms", format=".0f"), alt.Tooltip("hi:Q", title="max ms", format=".0f"),
+                     alt.Tooltip("rss:Q", title="peak MB", format=".0f"), "n"])
+        if npan == 1:
+            ch = ch.properties(width=900, height=420)
+        else:   # small multiples, three panels per row
+            ch = ch.properties(width=300, height=220).facet(facet=alt.Facet("panel:N", title=None, sort=list(q.panel.unique())), columns=3)
         st_.altair_chart(ch, width="content")
         st_.caption("One bar per variant and scale: median wall time of a fresh process (parse or load included). Scales with fewer bars lack a variant "
                     "(the bulk-loader variants were run only at the smaller scales). Repetitions: 30 at the small scales, 3 to 5 at the largest. "
                     "Where several result files cover one scale the runs are pooled. Hover for min, max and peak memory.")
-        tb = q.pivot_table(index="variant", columns="size", values="ms", aggfunc="first").reindex(columns=order)
-        tb = tb.reindex([v for v in ORDER if v in tb.index]).round(0)
+        tb = q.pivot_table(index=["panel", "variant"], columns="size", values="ms", aggfunc="first").reindex(columns=order).round(0)
         st_.dataframe(tb, width="stretch")
 
 with tab_f:
