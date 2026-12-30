@@ -1,0 +1,43 @@
+lubm scale 001: oracle 14 queries, # triples 137961
+AGREE  baseline-jsonld-store
+AGREE  baseline-nt-bulk
+AGREE  control-push-crate
+AGREE  quarser-push
+AGREE  quarser-skip
+AGREE  quarser-push-stream
+AGREE  quarser-skip-stream
+AGREE  baseline-filter-store
+AGREE  baseline-filter-store-skip-stream
+lubm scale 010: oracle 14 queries, # triples 1738315
+AGREE  baseline-jsonld-store
+AGREE  baseline-nt-bulk
+AGREE  control-push-crate
+AGREE  quarser-push
+AGREE  quarser-skip
+AGREE  quarser-push-stream
+AGREE  quarser-skip-stream
+AGREE  baseline-filter-store
+AGREE  baseline-filter-store-skip-stream
+lubm scale 025: oracle 14 queries, # triples 4528491
+AGREE  baseline-jsonld-store
+AGREE  baseline-nt-bulk
+AGREE  control-push-crate
+AGREE  quarser-push
+AGREE  quarser-skip
+AGREE  quarser-push-stream
+AGREE  quarser-skip-stream
+AGREE  baseline-filter-store
+AGREE  baseline-filter-store-skip-stream
+lubm scale 050: oracle 14 queries, # triples 9088413
+AGREE  baseline-jsonld-store
+AGREE  baseline-nt-bulk
+AGREE  control-push-crate
+AGREE  quarser-push
+AGREE  quarser-skip
+AGREE  quarser-push-stream
+AGREE  quarser-skip-stream
+AGREE  baseline-filter-store
+AGREE  baseline-filter-store-skip-stream
+watdiv scale 100: oracle 9 queries, # triples 10875288
+AGREE  baseline-jsonld-store
+AGREE  baseline-nt-bulk

@@ -1,0 +1,195 @@
+% Standalone: latexmk -pdf parser-generator.tex
+% The Quarser paper already defines algo and its listings style. In that document
+% the two algorithms can be copied directly, or \input{parser-generator} includes
+% the entire note without the standalone preamble, running heads or page break.
+% Derivation from the working trees (not a claim that either emits this parser)
+% ../quarser/src/main/java/org/quarser/engine/{QueryCompiler,PushdownEngine}.java
+% ../quarser/src/main/java/org/quarser/bind/{PatternMatcher,TripleRouter,StarMatcher,BindingJoin}.java
+% ../quarser/src/main/java/org/quarser/parse/JsonLdTripleReader.java
+% ../quarser/src/main/resources/quickstart/{people-compact.jsonld,people.context.json}
+% crates/bench/src/{pushdown,main}.rs
+% crates/oxjsonld-nodb/src/{to_rdf,expansion}.rs
+\ifdefined\algo
+  \newcommand{\qgenbreak}{}
+  \newcommand{\qgenend}{}
+\else
+  \documentclass[10pt,a4paper]{article}
+  \usepackage[a4paper,margin=2cm,headheight=14pt]{geometry}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern,microtype,booktabs,xcolor,listings,float,fancyhdr}
+  \usepackage[hidelinks]{hyperref}
+  \definecolor{ink}{HTML}{143D53}
+  \definecolor{pine}{HTML}{16645B}
+  \lstdefinestyle{pseudo}{language=Python,basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{ink}\bfseries,commentstyle=\color{pine}\itshape,
+    showstringspaces=false,columns=fullflexible,keepspaces=true,
+    frame=single,framerule=0.3pt,rulecolor=\color{black!35},
+    xleftmargin=4pt,xrightmargin=4pt,aboveskip=3pt,belowskip=1pt}
+  \lstset{style=pseudo}
+  \newfloat{algo}{tbp}{loa}
+  \floatname{algo}{Algorithm}
+  \setlength{\parskip}{4pt}
+  \setlength{\parindent}{0pt}
+  \setlength{\intextsep}{7pt}
+  \pagestyle{fancy}\fancyhf{}
+  \fancyhead[L]{\small\sffamily\bfseries\color{ink}Quarser}
+  \fancyhead[R]{\small\sffamily\color{pine}Query-driven parsing \quad / \quad Working draft}
+  \fancyfoot[R]{\small\sffamily\thepage}
+  \newcommand{\qgenbreak}{\newpage}
+  \newcommand{\qgenend}{\end{document}}
+  \begin{document}
+\fi
+
+\section*{Generating a parser from a SPARQL workload}
+
+What can we decide before reading a JSON-LD document? The queries tell us which predicates to match.
+The context tells us how to interpret a key. The layout determines when we can discard a value or
+finish matching a subject.
+
+\textbf{Contract.} Given a workload \(W\), optional known contexts \(K\) and layout conditions \(H\),
+generate a reusable parser \(P\). For every accepted document \(J\) and query \(q_i\) in \(W\),
+\(P(J)[i]\) must equal the multiset of solutions of \(q_i\) over the RDF graph of \(J\).
+We start with plain \texttt{SELECT} queries over one basic graph pattern with fixed predicates,
+the default graph and no graph retention. Unsupported inputs are refused before returning any answers.
+
+\begin{algo}[H]
+\begin{lstlisting}
+def generate(W, K, H):
+    plans = [compile_bgp(q) for q in W]                 # separate variable ids per query
+    routes = multimap()                                # full predicate IRI -> pattern slots
+    for i, plan in enumerate(plans):
+        plan.groups = partition(plan.patterns, H.one_description)
+        for j, t in enumerate(plan.patterns):
+            routes[t.predicate].append((i, j, compile_matcher(t)))
+
+    def emit(C, key):                                  # specialise one field handler
+        d = resolve(C, key)                            # includes coercion and keyword aliases
+        if not ordinary_property(d):
+            return SEMANTIC(d)                         # use the reader's JSON-LD rules
+        targets = routes.get(d.iri, [])
+        if targets:
+            return READ(d, targets)                    # decode once for all interested queries
+        if H.leaves_only(C, key):
+            return CHECK_LEAF()                        # refuse a hidden node description
+        return VISIT(d)                                # visit children, omit the outer edge
+
+    code = {}
+    for C in K:
+        for key in keywords + terms(C) + predicate_iris(routes):
+            code[C, key] = emit(C, key)
+    return Parser(plans, routes, code, emit, H)         # immutable plan, fresh state per run
+\end{lstlisting}
+\caption{Generate handlers for a workload. A slot identifies one occurrence of a triple pattern.}
+\label{alg:qgen-generate}
+\end{algo}
+
+\textbf{What is generated?} The parser interprets a table of specialised handlers over a shared JSON-LD
+reader. For example, \texttt{READ} already contains the term definition and the exact list of matchers
+to call. No native-code compiler is required.
+
+\textbf{Status.} Java Quarser supplies workload routing and checked stars. Rust Quarser supplies
+single-query selective expansion and \texttt{SkipLeaf}. Combining them in a generator, specialising
+handlers by context and adding \texttt{VISIT} are proposed here.
+
+\textbf{When is a key known?} Index by the resolved active context and literal key. Check any supplied
+context against inline definitions. Otherwise establish the context before the keys it affects. On a
+miss, call \texttt{emit} for the actual context and key. This covers compact IRIs, aliases, full IRIs
+and \texttt{@vocab}. Terms for the same predicate can require different value conversions.
+
+\textbf{Two independent conditions.} Both default to false. Sampling can suggest where to try an
+optimisation. The reader still checks its assumptions on each document.
+
+\texttt{leaves\_only} can be set for a particular context and key. For an unrequested ordinary
+property, check for scalars, bare \texttt{@id} references, simple \texttt{@value} objects or a flat
+array of these. Refuse any other shape. In particular, a node carrying \texttt{@type} can contribute
+a type triple. Without this condition, \texttt{VISIT} examines objects for embedded descriptions.
+
+\texttt{one\_description} groups two or more patterns with the same subject variable into
+a star within each query. The reader records closed subjects and refuses a second description of
+the same subject. Otherwise each pattern has a separate relation until the document ends.
+
+\textbf{Why the filter is safe.} For an ordinary property, an omitted edge has a predicate absent
+from \emph{every} query. A checked leaf contributes no other triples. For any other accepted value,
+the reader still visits embedded descriptions. Keywords, reverse properties, container mappings and
+\texttt{@json} use the semantic handler or are refused. Thus every triple that can match a pattern
+still reaches its matcher. This argument assumes valid input in the supported subset. Tokenising
+skipped values checks JSON syntax without validating every JSON-LD term.
+
+\qgenbreak
+\section*{Running the generated parser}
+
+The reader maintains a frame per open object. For ordinary properties, an item is a scalar or an
+object, possibly one of several in an array. Reading an object invokes the same handlers recursively.
+The reader always consumes the JSON tokens, including those for values left unexpanded.
+
+\begin{algo}[H]
+\begin{lstlisting}
+def run(P, document, initial_context=EMPTY, base=None):
+    reader = JsonLdReader(initial_context, base)
+    S = fresh_state(P.plans)                           # local rows, star scratch, key cache
+    def member(frame, key, value):
+        C = frame.active_context
+        a = lookup_or_emit(P.code, S.cache, C, key, P.emit)
+        if a.kind == SEMANTIC: return reader.handle(frame, a, value)
+        if a.kind == CHECK_LEAF: return scan_leaf_or_refuse(value)
+        for x in items(value):
+            if starts_object(x):
+                o = reader.object(x, a.term, member)    # nested triples still reach offer
+            elif a.kind == READ:
+                o = reader.scalar(x, a.term)
+            else:
+                consume_scalar(x)
+                continue
+            if a.kind == READ and o is not DROP:
+                frame.offer_or_defer(a.targets, a.term.iri, o)
+
+    def offer(targets, s, p, o):
+        for i, j, match in targets:
+            row = match(s, p, o)                        # constants and repeated variables
+            if row is not FAIL: S.slot(i, j, s).add(row)   # set of full pattern bindings
+
+    def end_node(s):
+        if P.H.one_description:
+            S.check_unique_description(s)
+            for star in S.stars:
+                star.rows.extend(join(star.take_slots(s)))
+
+    reader.scan(document, member, offer, end_node, P.routes)
+    return [project(join(S.relations(i)), q.outputs) for i, q in enumerate(P.plans)]
+\end{lstlisting}
+\caption{Execute one scan. Each query joins its own relations and projects with multiplicities.}
+\label{alg:qgen-run}
+\end{algo}
+
+\textbf{Reader interface.} The reader calls \texttt{offer} once the subject is known, flushing pending
+edges on \texttt{@id} or blank-node allocation. Semantic handlers route triples by expanded predicate.
+A node's \texttt{@type} can emit \texttt{rdf:type}, whereas a value's \texttt{@type} specifies a datatype.
+Only a description triggers \texttt{end\_node}, after all its triples.
+
+\textbf{Binding lifetime.} \texttt{S.slot} selects a set per pattern, local to \(s\) for star members
+and global otherwise. A star takes and clears its local sets on closure. Its join produces no rows
+if any set is empty. The final join uses one relation per star and one per remaining pattern.
+
+\subsection*{Example from Quarser's people dataset}
+\texttt{ex:} expands to \texttt{http://example.org/}. The context coerces \texttt{knows} strings to IRIs.
+\begin{lstlisting}
+Q1  SELECT ?n WHERE { ?p ex:name ?n }
+Q2  SELECT ?n WHERE { ?p ex:name ?n . ?p ex:knows ?f . ?f ex:name ?m }
+\end{lstlisting}
+\begin{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Key & \(W = \{Q_1\}\) & \(W = \{Q_1,Q_2\}\) \\
+\midrule
+\texttt{name}  & Read for \(Q_1\) & Read once for \(Q_1\) and both name patterns of \(Q_2\) \\
+\texttt{knows} & Check leaves or visit children & Read as an IRI for \(Q_2\) under this context \\
+\texttt{age}, \texttt{city} & Check leaves or visit children & Check leaves or visit children \\
+\texttt{@type} & Apply JSON-LD semantics & Apply JSON-LD semantics \\
+\bottomrule
+\end{tabular*}
+\end{center}
+Alice knows Bob and Carol, and Bob knows Carol. The second query returns Alice twice and Bob once.
+Repeating the statement that Alice knows Bob adds no solution. If Bob's name is embedded under \texttt{knows},
+\(Q_1\) alone still needs it. \texttt{VISIT} reads that description without retaining the link.
+
+\qgenend

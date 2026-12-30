@@ -42,12 +42,14 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 - Trigger: the user expected `oxrdf` types throughout the pipeline, as RUST_HANDOFF.md says; the reader had been built around an own shared-string `Node` type without asking.
 - Nothing was run after the removal.
 
-### 2026-12-30 · VM run in progress: LUBM and WatDiv 100 (tag rust377c, not yet read)
+### 2026-12-30 · VM timings: LUBM 1/10/25/50 and WatDiv 100 (`results/vm377c/`, tag rust377c)
 
-- Launched 2026-12-29 on the VM (tmux `rust3`, `scripts/vm/run-big.sh`, revision a5012d6). Gate: LUBM scales 1, 10, 25, 50 passed for 9 variants each (38 AGREE, 0 DIFFER, `log-rust377c-gate.txt` on the VM); WatDiv 100 gate (9 queries only) re-run in `log-rust377c-gate-2.txt`.
-- Timings planned: LUBM Q1-Q14 each as its own workload (+ ALL at scale 1), 30 reps at scales 1 and 10, 5 reps at LUBM 25, 50 and WatDiv 100 (S2, L2, F3, C3; C3 has 423,916 rows); bulk-loader variants left out at the big scales. Estimated 15 h. WatDiv 50 does not exist in the data.
-- 2026-12-30 09:30: LUBM 10 took 7.8 h (not ~3 h), so the whole run needs until about 31 Dec evening. LUBM 50 trimmed to 3 repetitions through `step-rust377c-lubm050.csv.reps` (read by `scripts/coldrun.py`; the running stage was not touched). LUBM 25 stays at 5, WatDiv 100 at 5.
-- Results to copy to `results/vm377c/` when `.done-watdiv100-rust377c` appears. Nothing here has been measured yet.
+- Run on the VM (tmux `rust3`, `scripts/vm/run-big.sh`, revision a5012d6 plus the `.reps` trim), 23:00 to 17:00 the next day. Gate: AGREE for 9 variants at LUBM 1, 10, 25, 50 (all 14 queries) and at WatDiv 100 (9 queries, not all 121); 0 DIFFER. 11,050 timed runs, 0 errors, load1 0.9-1.4. LUBM 1 and 10: 30 reps; LUBM 25 and WatDiv 100: 5; LUBM 50: 3 (trimmed from 5 through `step-rust377c-lubm050.csv.reps`). Bulk-loader variants only at LUBM 1 and 10. Data: LUBM materialised ("inferred") files, Q1-Q14 each timed alone. WatDiv 50 does not exist in the data. Tables: `results/vm377c/summary-rust377c.txt` (made by `scripts/compare.py`).
+- Single-query speed-up of `quarser-skip-stream` over `baseline-jsonld-store` (median wall): LUBM 1: 2.6-4.0x; LUBM 10: 2.4-4.2x; LUBM 25: Q1 5.1x, Q9 2.4x, Q14 4.8x; LUBM 50: 2.5-6.0x (Q9 and Q4 lowest, Q14 and Q11 highest); WatDiv 100: 4.0x (C3, 424k rows) to 8.1x (S2, L2). Peak memory at LUBM 50: 7.8 GB for the store against 7 MB to 1.9 GB (query dependent); WatDiv 100: 8.9 GB against 20-240 MB (3.3 GB for C3).
+- Where LUBM is harder than WatDiv: queries that name many predicates or return many rows (Q4, Q7, Q8, Q9) skip less, so they sit near 2.5x and use 1-2 GB; the one-predicate-heavy ones (Q11, Q12, Q14) reach 6x with under 30 MB. At LUBM 50 `quarser-skip-stream` Q14 takes 9.1 s against the 4.5 s tokenising floor.
+- `quarser-push` without skipping or streaming gives only 1.2-1.8x on LUBM and `baseline-filter-store` the same; the gain comes from streaming plus skipping.
+- Break-even, measured this time: LUBM 1 workload ALL (14 queries): `baseline-jsonld-store` loads once and takes 945 ms; `quarser-skip-stream` makes 14 passes and takes 2,748 ms (0.3x). One query per file is where pushdown wins; many queries over one file lose without a positional map, a cache, or one shared pass over several queries.
+- Limits: LUBM 25, 50 and WatDiv 100 have 3-5 reps (ranges in the CSVs); the WatDiv 100 gate checked 9 queries; WatDiv and LUBM are both context-free, `@type`-last files (best case for the late-`@type` rule); no Common Crawl or other real JSON-LD yet; the Java comparison on the same machine is still open.
 
 ### 2026-12-29 · VM timings with stream and filter-store variants (`results/vm377b/`, tag rust377b)
 
