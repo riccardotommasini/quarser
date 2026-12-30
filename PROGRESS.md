@@ -46,6 +46,7 @@ New attempt (plan: `~/.claude/plans/no-we-need-to-glowing-mccarthy-of-2c57be69-c
 
 - Launched 2026-12-29 on the VM (tmux `rust3`, `scripts/vm/run-big.sh`, revision a5012d6). Gate: LUBM scales 1, 10, 25, 50 passed for 9 variants each (38 AGREE, 0 DIFFER, `log-rust377c-gate.txt` on the VM); WatDiv 100 gate (9 queries only) re-run in `log-rust377c-gate-2.txt`.
 - Timings planned: LUBM Q1-Q14 each as its own workload (+ ALL at scale 1), 30 reps at scales 1 and 10, 5 reps at LUBM 25, 50 and WatDiv 100 (S2, L2, F3, C3; C3 has 423,916 rows); bulk-loader variants left out at the big scales. Estimated 15 h. WatDiv 50 does not exist in the data.
+- 2026-12-30 09:30: LUBM 10 took 7.8 h (not ~3 h), so the whole run needs until about 31 Dec evening. LUBM 50 trimmed to 3 repetitions through `step-rust377c-lubm050.csv.reps` (read by `scripts/coldrun.py`; the running stage was not touched). LUBM 25 stays at 5, WatDiv 100 at 5.
 - Results to copy to `results/vm377c/` when `.done-watdiv100-rust377c` appears. Nothing here has been measured yet.
 
 ### 2026-12-29 · VM timings with stream and filter-store variants (`results/vm377b/`, tag rust377b)

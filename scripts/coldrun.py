@@ -9,6 +9,8 @@ here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 Q = os.environ.get("QUARSER", os.path.expanduser("~/_Code/quarser"))
 args = sys.argv[1:]
 scale, reps, out = args[0], int(args[1]), args[2]
+if os.path.exists(out + ".reps"):   # a file OUT.csv.reps with one number overrides the repetition count (used to trim a stage of a run already under way)
+    reps = int(open(out + ".reps").read().split()[0]); print(f"repetitions set to {reps} by {out}.reps", flush=True)
 rest = args[3:]
 workloads = ["S2", "L2", "F3", "C3", "ALL"]
 if "--workloads" in rest:
@@ -59,4 +61,4 @@ with open(out, "w", newline="") as fh:
                 w.writerow([DS, scale, rep, v, "none" if v in NOQ else name, 0 if v in NOQ else len(qs),
                             real_s, f"{wall:.4f}", user_s, sys_s, rss_mb, *line[1:7], f"{l1:.2f}", err])
                 fh.flush()
-    print(f"rep {rep + 1}/{reps} done", flush=True)   # the viewer's run-status panel reads this line
+        print(f"rep {rep + 1}/{reps} done", flush=True)   # the viewer's run-status panel reads this line
