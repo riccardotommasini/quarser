@@ -12,6 +12,8 @@ T="$(mktemp -d)"
 "$B" baseline-nt-store "$D/dataset_docorder.nt" --rows $QS > "$T/oracle" || exit 1
 echo "$DS scale $S: oracle $(grep -c '^# /' "$T/oracle") queries, $(head -1 "$T/oracle")"
 for v in "$@"; do
+  # the positional-map build is setup, not a variant to compare: it writes the sidecar the posmap variant reads
+  if [ "$v" = quarser-posmap-build ]; then "$B" "$v" "$D/dataset_flattened.jsonld" 2> "$T/posmap.err" | tail -1 > /dev/null; echo "built   posmap sidecar ($(head -1 "$T/posmap.err"))"; continue; fi
   case "$v" in baseline-nt*) F="$D/dataset_docorder.nt";; *) F="$D/dataset_flattened.jsonld";; esac   # N-Triples variants read the .nt file
   "$B" "$v" "$F" --rows $QS > "$T/$v" 2> "$T/$v.err"
   # a skipping variant never builds the skipped triples, so its "# triples" count differs by design: compare the rows only
