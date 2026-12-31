@@ -159,7 +159,8 @@ pub fn run(sha_file: &str, cc_dir: &str, ctx_file: &str, qdir: &str, limit: usiz
     println!("\nin-process time over all pairs (single run, indicative only): oracle parse+load+all queries {:.2}s / candidate streaming {:.2}s (oracle counted once per document; the default profile is not supported with the property filter)", t_oracle[0], t_skip[0]);
 
     // timing on the pairs both accepted (single run, one pair at a time, parse + load + query each time, as a cold start per pair would)
-    if !agreed.is_empty() {
+    let reps: usize = std::env::var("CC_REPS").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
+    for rep in 1..=reps { if agreed.is_empty() { break; }
         let cache = oxjsonld_nodb::SharedContextCache::default();
         let (mut ta, mut tb, mut tc, mut td) = (0f64, 0f64, 0f64, 0f64);
         for &(di, qi) in &agreed {
@@ -182,7 +183,7 @@ pub fn run(sha_file: &str, cc_dir: &str, ctx_file: &str, qdir: &str, limit: usiz
             let t = Instant::now(); let _ = candidate(doc, base, &ctx, &mut c, true, None); let _ = c.finish(); td += t.elapsed().as_secs_f64();
         }
         let n = agreed.len() as f64;
-        println!("\ntiming over {} agreed pairs, ms per pair (single run, indicative): stock parser + store {:.2} | vendored parser, whole document, shared context cache, + store {:.2} | skipping parser + pushdown, no context cache {:.2} | skipping parser + pushdown, shared context cache {:.3}",
+        println!("\ntiming rep {rep}/{reps} over {} agreed pairs, ms per pair (indicative): stock parser + store {:.2} | vendored parser, whole document, shared context cache, + store {:.2} | skipping parser + pushdown, no context cache {:.2} | skipping parser + pushdown, shared context cache {:.3}",
             agreed.len(), ta * 1000.0 / n, tb * 1000.0 / n, td * 1000.0 / n, tc * 1000.0 / n);
     }
 }
