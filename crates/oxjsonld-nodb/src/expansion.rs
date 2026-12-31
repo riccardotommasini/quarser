@@ -283,6 +283,7 @@ impl JsonLdExpansionConverter {
                 max_context_recursion: MAX_CONTEXT_RECURSION,
                 remote_context_cache: Arc::new(Mutex::new(HashMap::new())), /* TODO: share in the parser */
                 load_document_callback: None,
+                processed_cache: None,
             },
             root_context,
             wanted: None,
@@ -292,6 +293,11 @@ impl JsonLdExpansionConverter {
 
     pub fn with_property_filter(mut self, wanted: Option<Arc<HashSet<String>>>) -> Self {
         self.wanted = wanted;
+        self
+    }
+
+    pub fn with_shared_context_cache(mut self, cache: Option<crate::context::SharedContextCache>) -> Self {
+        if let Some(c) = cache { self.context_processor.remote_context_cache = c.parsed; self.context_processor.processed_cache = Some(c.processed); }
         self
     }
 
@@ -3036,7 +3042,28 @@ impl JsonLdExpansionConverter {
         context_content: Vec<JsonEvent<'static>>,
         errors: &mut Vec<JsonLdSyntaxError>,
     ) -> Arc<JsonLdContext> {
-        Arc::new(self.context_processor.process_context(
+        // nodb: a document whose @context is just an absolute URL, met with the initial active context, gets the context processed
+        // once and shared (the term definitions are behind an Arc); only the document base differs from one document to the next.
+        let key = match (&self.context_processor.processed_cache, &context_content[..]) {
+            (Some(_), [JsonEvent::String(u)])
+                if (u.starts_with("http://") || u.starts_with("https://"))
+                    && active_context.term_definitions.is_empty()
+                    && active_context.previous_context.is_none()
+                    && active_context.vocabulary_mapping.is_none()
+                    && active_context.default_language.is_none()
+                    && active_context.default_direction.is_none() => Some(u.to_string()),
+            _ => None,
+        };
+        if let (Some(k), Some(cache)) = (&key, &self.context_processor.processed_cache) {
+            if let Some(hit) = cache.lock().unwrap().get(k) {
+                let mut c = hit.clone();
+                c.base_iri = active_context.base_iri.clone();
+                c.original_base_url = active_context.original_base_url.clone();
+                return Arc::new(c);
+            }
+        }
+        let before = errors.len();
+        let result = self.context_processor.process_context(
             active_context,
             json_node_from_events(context_content.into_iter().map(Ok)).unwrap(),
             self.base_url.as_ref(),
@@ -3045,7 +3072,13 @@ impl JsonLdExpansionConverter {
             true,
             true,
             errors,
-        ))
+        );
+        if let (Some(k), Some(cache)) = (key, &self.context_processor.processed_cache) {
+            if errors.len() == before && result.base_iri == active_context.base_iri && result.previous_context.is_none() {
+                cache.lock().unwrap().insert(k, result.clone());
+            }
+        }
+        Arc::new(result)
     }
 
     fn new_scoped_context(

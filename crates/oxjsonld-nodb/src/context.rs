@@ -35,7 +35,7 @@ pub struct JsonLdContext {
     pub vocabulary_mapping: Option<String>,
     pub default_language: Option<String>,
     pub default_direction: Option<&'static str>,
-    pub term_definitions: HashMap<String, JsonLdTermDefinition>,
+    pub term_definitions: Arc<HashMap<String, JsonLdTermDefinition>>,
     pub previous_context: Option<Arc<JsonLdContext>>,
 }
 
@@ -47,7 +47,7 @@ impl JsonLdContext {
             vocabulary_mapping: None,
             default_language: None,
             default_direction: None,
-            term_definitions: HashMap::new(),
+            term_definitions: Arc::new(HashMap::new()),
             previous_context: None,
         }
     }
@@ -70,12 +70,22 @@ pub struct JsonLdTermDefinition {
     pub type_mapping: Option<String>,
 }
 
+/// nodb, not part of upstream: remote contexts (already parsed) kept across parsers, so that a second document naming the same
+/// context URL does not load and parse it again. Share one value between parsers with `JsonLdParser::with_shared_context_cache`.
+#[derive(Clone, Default)]
+pub struct SharedContextCache {
+    pub(crate) parsed: Arc<Mutex<HashMap<String, (Option<Iri<String>>, JsonNode)>>>,
+    /// contexts already processed against the initial (empty) active context, by absolute context URL
+    pub(crate) processed: Arc<Mutex<HashMap<String, JsonLdContext>>>,
+}
+
 pub struct JsonLdContextProcessor {
     pub processing_mode: JsonLdProcessingMode,
     pub lenient: bool, // Custom option to ignore invalid base IRIs
     pub max_context_recursion: usize,
     pub remote_context_cache: Arc<Mutex<HashMap<String, (Option<Iri<String>>, JsonNode)>>>,
     pub load_document_callback: Option<Arc<LoadDocumentCallback>>,
+    pub processed_cache: Option<Arc<Mutex<HashMap<String, JsonLdContext>>>>,
 }
 
 /// Used to pass various options to the LoadDocumentCallback.
@@ -137,7 +147,7 @@ impl JsonLdContextProcessor {
                 JsonNode::Null => {
                     // 5.1.1)
                     if !override_protected {
-                        for (name, def) in &active_context.term_definitions {
+                        for (name, def) in active_context.term_definitions.iter() {
                             if def.protected {
                                 errors.push(JsonLdSyntaxError::msg_and_code(format!("Definition of {name} will be overridden even if it's protected"), JsonLdErrorCode::InvalidContextNullification));
                             }
@@ -579,7 +589,7 @@ impl JsonLdContextProcessor {
             return;
         }
         // 6)
-        let previous_definition = active_context.term_definitions.remove(term);
+        let previous_definition = Arc::make_mut(&mut active_context.term_definitions).remove(term);
         let value = match value {
             // 7)
             JsonNode::Null => Cow::Owned([("@id".to_owned(), JsonNode::Null)].into()),
@@ -1266,9 +1276,7 @@ impl JsonLdContextProcessor {
             }
         }
         // 28)
-        active_context
-            .term_definitions
-            .insert(term.into(), definition);
+        Arc::make_mut(&mut active_context.term_definitions).insert(term.into(), definition);
         defined.insert(term.into(), true);
     }
 

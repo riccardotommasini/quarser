@@ -68,6 +68,7 @@ pub struct JsonLdParser {
     /// nodb: expanded IRIs of the properties to keep; every other property is skipped (see `with_property_filter`)
     wanted: Option<std::sync::Arc<std::collections::HashSet<String>>>,
     late_type: bool,
+    ctx_cache: Option<crate::context::SharedContextCache>,
 }
 
 impl JsonLdParser {
@@ -89,6 +90,12 @@ impl JsonLdParser {
 
     /// nodb, not part of upstream: with the streaming profile, accept `@type` after other keys of an object (for example after
     /// `@id`) when the active context defines no terms, where a late `@type` expands exactly as an early one.
+    /// nodb, not part of upstream: keep parsed remote contexts in `cache`, shared with every parser given the same cache.
+    pub fn with_shared_context_cache(mut self, cache: crate::context::SharedContextCache) -> Self {
+        self.ctx_cache = Some(cache);
+        self
+    }
+
     pub fn with_late_type(mut self) -> Self {
         self.late_type = true;
         self
@@ -329,7 +336,8 @@ impl JsonLdParser {
                 self.processing_mode,
             )
             .with_property_filter(self.wanted)
-            .with_late_type(self.late_type),
+            .with_late_type(self.late_type)
+            .with_shared_context_cache(self.ctx_cache),
             expended_events: Vec::new(),
             to_rdf: JsonLdToRdfConverter {
                 state: vec![JsonLdToRdfState::Graph(Some(GraphName::DefaultGraph))],

@@ -12,6 +12,7 @@ use oxjsonld::JsonLdParser;
 mod pushdown;
 mod shared;
 mod posmap;
+mod cc;
 use std::fs::File;
 use std::io::BufReader;
 use std::time::Instant;
@@ -28,7 +29,7 @@ fn render(v: &Option<oxrdf::Term>) -> String {
 
 /// Run a query to the end; returns the number of solutions (ASK: 0 or 1) and, if asked, the sorted rendered rows.
 #[allow(deprecated)]
-fn run_query(store: &Store, text: &str, rows: bool) -> Result<(usize, Vec<String>), String> {
+pub(crate) fn run_query(store: &Store, text: &str, rows: bool) -> Result<(usize, Vec<String>), String> {
     match store.query(text).map_err(|e| e.to_string())? {
         QueryResults::Solutions(it) => {
             let (mut n, mut out) = (0usize, Vec::new());
@@ -104,6 +105,7 @@ fn main() {
         select(&args[1], &args[2], &args[3], args.get(4).map_or(3, |m| m.parse().unwrap()), args.get(5).map_or(100_000, |m| m.parse().unwrap()));
         return;
     }
+    if args.len() >= 5 && args[0] == "cc" { cc::run(&args[1], &args[2], &args[3], &args[4], args.get(5).map_or(usize::MAX, |m| m.parse().unwrap())); return; }
     let rows = args.iter().any(|a| a == "--rows");
     let args: Vec<&String> = args.iter().filter(|a| *a != "--rows").collect();
     if args.len() < 2 { eprintln!("usage: bench VARIANT DATA [--rows] [Q.sparql ...]"); std::process::exit(2); }

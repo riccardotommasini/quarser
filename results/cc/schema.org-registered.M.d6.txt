@@ -1,0 +1,55 @@
+documents 2000 (urls found 2000), queries 15
+
+context-only parse, vendored parser: private cache 2.56 ms, shared cache of the parsed context 0.00 ms
+
+cost split over 2000 documents (7279664 bytes, 136007 quads, stock parser, null sink): whole parse 2.7 ms/doc; the same call on an empty document that only loads the schema.org context 2.6 ms/doc
+
+outcomes per query and mode:
+  class-high       streaming  REFUSED            2000
+  class-low        streaming  REFUSED            2000
+  class-mid        streaming  REFUSED            2000
+  lookup-high      streaming  REFUSED            2000
+  lookup-low       streaming  REFUSED            2000
+  lookup-mid       streaming  REFUSED            2000
+  path-high        streaming  REFUSED            2000
+  path-low         streaming  REFUSED            2000
+  path-mid         streaming  REFUSED            2000
+  property-high    streaming  REFUSED            2000
+  property-low     streaming  REFUSED            2000
+  property-mid     streaming  REFUSED            2000
+  star-high        streaming  REFUSED            2000
+  star-low         streaming  REFUSED            2000
+  star-mid         streaming  REFUSED            2000
+
+totals:
+  streaming  REFUSED            30000
+
+refusal reasons (candidate):
+     216 streaming @type must be the first key of an object or right after @context
+      57 streaming a skipped property value contains a node reference with @type, which selective skipping cannot answer faithful
+       1 streaming a skipped property value contains the key 0, which selective skipping cannot answer faithfully
+       2 streaming a skipped property value contains the key 1, which selective skipping cannot answer faithfully
+      16 streaming a skipped property value contains the key @context, which selective skipping cannot answer faithfully
+      34 streaming a skipped property value contains the key address, which selective skipping cannot answer faithfully
+      15 streaming a skipped property value contains the key addressCountry, which selective skipping cannot answer faithfully
+      15 streaming a skipped property value contains the key addressRegion, which selective skipping cannot answer faithfully
+       2 streaming a skipped property value contains the key cssSelector, which selective skipping cannot answer faithfully
+      15 streaming a skipped property value contains the key currency, which selective skipping cannot answer faithfully
+      15 streaming a skipped property value contains the key datePosted, which selective skipping cannot answer faithfully
+     154 streaming a skipped property value contains the key inLanguage, which selective skipping cannot answer faithfully
+      17 streaming a skipped property value contains the key itemListElement, which selective skipping cannot answer faithfully
+     195 streaming a skipped property value contains the key latitude, which selective skipping cannot answer faithfully
+    8077 streaming a skipped property value contains the key name, which selective skipping cannot answer faithfully
+    7443 streaming a skipped property value contains the key position, which selective skipping cannot answer faithfully
+      15 streaming a skipped property value contains the key price, which selective skipping cannot answer faithfully
+      15 streaming a skipped property value contains the key priceSpecification, which selective skipping cannot answer faithfull
+      15 streaming a skipped property value contains the key propertyID, which selective skipping cannot answer faithfully
+      14 streaming a skipped property value contains the key sdDatePublished, which selective skipping cannot answer faithfully
+     436 streaming a skipped property value contains the key streetAddress, which selective skipping cannot answer faithfully
+   10084 streaming a skipped property value contains the key target, which selective skipping cannot answer faithfully
+      28 streaming a skipped property value contains the key telephone, which selective skipping cannot answer faithfully
+      60 streaming a skipped property value contains the key unitCode, which selective skipping cannot answer faithfully
+    3016 streaming a skipped property value contains the key url, which selective skipping cannot answer faithfully
+      43 streaming a skipped property value contains the key urlTemplate, which selective skipping cannot answer faithfully
+
+in-process time over all pairs (single run, indicative only): oracle parse+load+all queries 5.84s / candidate streaming 1.54s (oracle counted once per document; the default profile is not supported with the property filter)
