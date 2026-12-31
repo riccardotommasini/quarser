@@ -9,6 +9,7 @@ HERE="$(cd "$(dirname "$0")/../.." && pwd)"; cd "$HERE"
 . ./env.sh
 TAG="${TAG:-rust377f}"; R="$HERE/bench-results"; mkdir -p "$R"; W="${WAIT_FOR:-.done-watdiv100-rust377e}"
 while [ ! -f "$R/$W" ]; do sleep 60; done
+cargo build --release > "$R/log-$TAG-build.txt" 2>&1 || exit 1   # built only now: the earlier run must keep its binary
 { date; uptime; echo "cpus: $(nproc)"; rustc --version; echo "project revision: ${GITREV:-unknown}"; echo "data: ./data-extra/ccsub; CC_REPS=${CC_REPS:-10}"; } > "$R/manifest-$TAG.txt"
 D="$HERE/data-extra/ccsub"; C="$D/cc/CC-MAIN-2026-47"
 for d in schema.org-registered.S.flat schema.org-registered.M.flat schema.org-registered.S.mid schema.org-registered.L.mid schema.org-registered.M.d6; do
