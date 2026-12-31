@@ -14,9 +14,9 @@ use spargebra::Query;
 use std::collections::{HashMap, HashSet};
 
 #[derive(Clone)]
-enum Slot { Const(Term), Var(usize) }
+pub(crate) enum Slot { Const(Term), Var(usize) }
 
-struct Pat { s: Slot, o: Slot, seen: HashSet<(Term, Term)>, rows: Vec<(Term, Term)> }
+struct Pat { pred: NamedNode, s: Slot, o: Slot, seen: HashSet<(Term, Term)>, rows: Vec<(Term, Term)> }
 
 pub struct Compiled {
     vars: Vec<String>,
@@ -53,7 +53,7 @@ impl Compiled {
         for TriplePattern { subject, predicate, object } in &patterns {
             let NamedNodePattern::NamedNode(p) = predicate else { return Err("refused: variable predicate".into()) };
             by_pred.entry(p.clone()).or_default().push(pats.len());
-            pats.push(Pat { s: slot(subject, &mut vars)?, o: slot(object, &mut vars)?, seen: HashSet::new(), rows: Vec::new() });
+            pats.push(Pat { pred: p.clone(), s: slot(subject, &mut vars)?, o: slot(object, &mut vars)?, seen: HashSet::new(), rows: Vec::new() });
         }
         let mut project = Vec::new();
         for v in &variables {
@@ -61,6 +61,11 @@ impl Compiled {
             project.push(vars.iter().position(|x| x == v.as_str()).unwrap_or(usize::MAX));
         }
         Ok(Compiled { vars, project, pats, by_pred })
+    }
+
+    /// Compiled shape for the shared store: variable count, projection, and (predicate, subject slot, object slot) per pattern.
+    pub(crate) fn plan(&self) -> (usize, &[usize], Vec<(&NamedNode, &Slot, &Slot)>) {
+        (self.vars.len(), &self.project, self.pats.iter().map(|p| (&p.pred, &p.s, &p.o)).collect())
     }
 
     /// Expanded IRIs of the predicates this query reads (what a skipping parser has to keep).

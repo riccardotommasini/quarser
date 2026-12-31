@@ -10,6 +10,8 @@ use oxigraph::sparql::QueryResults;
 use oxigraph::store::Store;
 use oxjsonld::JsonLdParser;
 mod pushdown;
+mod shared;
+mod posmap;
 use std::fs::File;
 use std::io::BufReader;
 use std::time::Instant;
@@ -225,6 +227,114 @@ fn main() {
                     }
                 }
                 // the first query carries the shared pass, the others only their own join
+                qms.push(format!("{:.2}", ms(tq) + if i == 0 { pass_ms } else { 0.0 }));
+            }
+            if !rows { println!("{variant},{triples},NaN,NaN,{},{},{:.2}", qms.join(";"), cnt.join(";"), ms(t0)); }
+            return;
+        }
+        "quarser-multi-store-skip-stream" => {
+            // all queries in ONE pass into a shared per-property store (interned terms, one sorted deduplicated pair list per
+            // property); every query is then answered from the shared lists. Same parser as quarser-multi-skip-stream.
+            let t = Instant::now();
+            let mut cs: Vec<Option<pushdown::Compiled>> = Vec::new();
+            let mut union: std::collections::HashSet<String> = std::collections::HashSet::new();
+            for q in queries.iter() {
+                let text = std::fs::read_to_string(q).expect("read query");
+                match pushdown::Compiled::compile(&text) {
+                    Ok(c) => { for p in c.predicates() { union.insert(p); } cs.push(Some(c)); }
+                    Err(e) => { eprintln!("query error {q}: {e}"); cs.push(None); }
+                }
+            }
+            let mut store = shared::Shared::new(union.iter().cloned());
+            let parser = oxjsonld_nodb::JsonLdParser::new().with_profile(oxjsonld_nodb::JsonLdProfile::Streaming).with_late_type().with_property_filter(union);
+            let mut failed = None;
+            let mut n = 0u64;
+            for quad in parser.for_reader(open()) {
+                match quad {
+                    Ok(quad) => { n += 1; store.push(&quad); }
+                    Err(e) => { failed = Some(e.to_string()); break; }
+                }
+            }
+            store.seal();
+            let pass_ms = ms(t);
+            triples = n;
+            let (mut qms, mut cnt) = (Vec::new(), Vec::new());
+            for (i, c) in cs.into_iter().enumerate() {
+                let tq = Instant::now();
+                match (c, &failed) {
+                    (Some(_), Some(e)) => { eprintln!("query error {}: {e}", queries[i]); cnt.push("error".to_string()); }
+                    (None, _) => cnt.push("error".to_string()),
+                    (Some(c), None) => {
+                        let mut out: Vec<String> = store.answer(&c).iter().map(|r| r.iter().map(render).collect::<Vec<_>>().join("\t")).collect();
+                        out.sort();
+                        if rows { if i == 0 { println!("# triples {n}"); } println!("# {} {}", queries[i], out.len()); for l in &out { println!("{l}"); } }
+                        cnt.push(out.len().to_string());
+                    }
+                }
+                qms.push(format!("{:.2}", ms(tq) + if i == 0 { pass_ms } else { 0.0 }));
+            }
+            if !rows { println!("{variant},{triples},NaN,NaN,{},{},{:.2}", qms.join(";"), cnt.join(";"), ms(t0)); }
+            return;
+        }
+        "quarser-posmap-build" | "quarser-posmap-skip-stream" => {
+            // positional map: one byte scan records every node's byte range and, per property key, the nodes containing it (sidecar file).
+            // The query variant reads only the nodes that hold one of the queries' predicates, parses just those with the skipping
+            // parser into the shared per-property store, and answers every query from it.
+            let dir = std::env::var("QRUSTER_POSMAP_DIR").unwrap_or_else(|_| "posmap-cache".to_string());
+            std::fs::create_dir_all(&dir).expect("posmap dir");
+            let len = std::fs::metadata(data).expect("stat").len();
+            let side = format!("{dir}/{}-{len}.pm", data.trim_start_matches('/').replace('/', "_"));
+            if variant == "quarser-posmap-build" {
+                let m = match posmap::PosMap::build(open()) { Ok(m) => m, Err(e) => { eprintln!("{e}"); println!("{variant},0,NaN,NaN,{},{},{:.2}", vec!["0"; queries.len()].join(";"), vec!["error"; queries.len()].join(";"), ms(t0)); return; } };
+                m.write(std::io::BufWriter::new(File::create(&side).expect("write posmap"))).expect("write posmap");
+                eprintln!("posmap: {} nodes, {} keys, {} bytes", m.nodes.len(), m.keys.len(), std::fs::metadata(&side).unwrap().len());
+                println!("{variant},{},NaN,NaN,{},{},{:.2}", m.nodes.len(), vec!["0"; queries.len()].join(";"), vec!["0"; queries.len()].join(";"), ms(t0));
+                return;
+            }
+            let t = Instant::now();
+            let m = posmap::PosMap::read(File::open(&side).expect("posmap sidecar missing: run quarser-posmap-build first")).expect("read posmap");
+            let mut cs: Vec<Option<pushdown::Compiled>> = Vec::new();
+            let mut union: std::collections::HashSet<String> = std::collections::HashSet::new();
+            for q in queries.iter() {
+                let text = std::fs::read_to_string(q).expect("read query");
+                match pushdown::Compiled::compile(&text) {
+                    Ok(c) => { for p in c.predicates() { union.insert(p); } cs.push(Some(c)); }
+                    Err(e) => { eprintln!("query error {q}: {e}"); cs.push(None); }
+                }
+            }
+            let mut ids: Vec<u32> = Vec::new();
+            for p in &union {
+                if let Some(v) = m.key_nodes(p.as_bytes()) { ids.extend_from_slice(v); }
+                if p == "http://www.w3.org/1999/02/22-rdf-syntax-ns#type" { if let Some(v) = m.key_nodes(b"@type") { ids.extend_from_slice(v); } }
+            }
+            ids.sort_unstable(); ids.dedup();
+            let bytes = m.read_nodes(&File::open(data).expect("open data"), &ids).expect("read nodes");
+            let mut store = shared::Shared::new(union.iter().cloned());
+            let parser = oxjsonld_nodb::JsonLdParser::new().with_profile(oxjsonld_nodb::JsonLdProfile::Streaming).with_late_type().with_property_filter(union);
+            let mut failed = None;
+            let mut n = 0u64;
+            for quad in parser.for_reader(&bytes[..]) {
+                match quad {
+                    Ok(quad) => { n += 1; store.push(&quad); }
+                    Err(e) => { failed = Some(e.to_string()); break; }
+                }
+            }
+            store.seal();
+            let pass_ms = ms(t);
+            triples = n;
+            let (mut qms, mut cnt) = (Vec::new(), Vec::new());
+            for (i, c) in cs.into_iter().enumerate() {
+                let tq = Instant::now();
+                match (c, &failed) {
+                    (Some(_), Some(e)) => { eprintln!("query error {}: {e}", queries[i]); cnt.push("error".to_string()); }
+                    (None, _) => cnt.push("error".to_string()),
+                    (Some(c), None) => {
+                        let mut out: Vec<String> = store.answer(&c).iter().map(|r| r.iter().map(render).collect::<Vec<_>>().join("\t")).collect();
+                        out.sort();
+                        if rows { if i == 0 { println!("# triples {n}"); } println!("# {} {}", queries[i], out.len()); for l in &out { println!("{l}"); } }
+                        cnt.push(out.len().to_string());
+                    }
+                }
                 qms.push(format!("{:.2}", ms(tq) + if i == 0 { pass_ms } else { 0.0 }));
             }
             if !rows { println!("{variant},{triples},NaN,NaN,{},{},{:.2}", qms.join(";"), cnt.join(";"), ms(t0)); }
