@@ -1,0 +1,40 @@
+lubm scale 001: oracle 14 queries, # triples 137961
+built   posmap sidecar (posmap: 17189 nodes, 22 keys, 681817 bytes)
+AGREE  quarser-multi-skip-stream
+AGREE  quarser-multi-store-skip-stream
+AGREE  quarser-posmap-skip-stream
+lubm scale 010: oracle 14 queries, # triples 1738315
+built   posmap sidecar (posmap: 207615 nodes, 22 keys, 8355709 bytes)
+AGREE  quarser-multi-skip-stream
+AGREE  quarser-multi-store-skip-stream
+AGREE  quarser-posmap-skip-stream
+lubm scale 025: oracle 14 queries, # triples 4528491
+built   posmap sidecar (posmap: 539809 nodes, 22 keys, 21738673 bytes)
+AGREE  quarser-multi-skip-stream
+AGREE  quarser-multi-store-skip-stream
+AGREE  quarser-posmap-skip-stream
+lubm scale 050: oracle 14 queries, # triples 9088413
+built   posmap sidecar (posmap: 1083817 nodes, 22 keys, 43641841 bytes)
+AGREE  quarser-multi-skip-stream
+AGREE  quarser-multi-store-skip-stream
+AGREE  quarser-posmap-skip-stream
+watdiv scale 001: oracle 26 queries, # triples 103521
+built   posmap sidecar (posmap: 5597 nodes, 85 keys, 210057 bytes)
+AGREE  quarser-multi-skip-stream
+AGREE  quarser-multi-store-skip-stream
+AGREE  quarser-posmap-skip-stream
+watdiv scale 010: oracle 93 queries, # triples 1092305
+built   posmap sidecar (posmap: 52505 nodes, 87 keys, 1977677 bytes)
+AGREE  quarser-multi-skip-stream
+AGREE  quarser-multi-store-skip-stream
+AGREE  quarser-posmap-skip-stream
+watdiv scale 050: oracle 7 queries, # triples 5477432
+built   posmap sidecar (posmap: 260985 nodes, 87 keys, 9825525 bytes)
+AGREE  quarser-multi-skip-stream
+AGREE  quarser-multi-store-skip-stream
+AGREE  quarser-posmap-skip-stream
+watdiv scale 100: oracle 7 queries, # triples 10875288
+built   posmap sidecar (posmap: 521585 nodes, 87 keys, 19640161 bytes)
+AGREE  quarser-multi-skip-stream
+AGREE  quarser-multi-store-skip-stream
+AGREE  quarser-posmap-skip-stream

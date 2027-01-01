@@ -1,0 +1,9 @@
+Thu Dec 31 16:11:51 UTC 2026
+ 16:11:51 up 107 days, 46 min,  5 users,  load average: 0.45, 0.14, 0.05
+cpus: 4
+               total        used        free      shared  buff/cache   available
+Mem:             377           4         315           0          60         373
+rustc 1.100.1 (20ddd0171 2026-11-25)
+project revision: e2766ff
+data: /home/rtommasini/quarser (read only); WatDiv 50 from ./data-extra
+reps: 10 (scales 1, 10), 3 (25, 50, 100)

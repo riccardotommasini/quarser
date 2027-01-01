@@ -1,0 +1,134 @@
+   Compiling oxjsonld-nodb v0.2.8 (/home/rtommasini/qruster-vm/crates/oxjsonld-nodb)
+warning: unexpected `cfg` condition value: `async-tokio`
+  --> crates/oxjsonld-nodb/src/lib.rs:16:7
+   |
+16 | #[cfg(feature = "async-tokio")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `rdf-12`
+   = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `async-tokio`
+  --> crates/oxjsonld-nodb/src/lib.rs:20:7
+   |
+20 | #[cfg(feature = "async-tokio")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `rdf-12`
+   = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+ --> crates/oxjsonld-nodb/src/from_rdf.rs:2:7
+  |
+2 | #[cfg(feature = "async-tokio")]
+  |       ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `feature` are: `rdf-12`
+  = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+  --> crates/oxjsonld-nodb/src/from_rdf.rs:16:7
+   |
+16 | #[cfg(feature = "async-tokio")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `rdf-12`
+   = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+   --> crates/oxjsonld-nodb/src/from_rdf.rs:295:7
+    |
+295 | #[cfg(feature = "async-tokio")]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `rdf-12`
+    = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+   --> crates/oxjsonld-nodb/src/from_rdf.rs:302:7
+    |
+302 | #[cfg(feature = "async-tokio")]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `rdf-12`
+    = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+   --> crates/oxjsonld-nodb/src/from_rdf.rs:182:11
+    |
+182 |     #[cfg(feature = "async-tokio")]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `rdf-12`
+    = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+ --> crates/oxjsonld-nodb/src/to_rdf.rs:5:7
+  |
+5 | #[cfg(feature = "async-tokio")]
+  |       ^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: expected values for `feature` are: `rdf-12`
+  = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+  = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+  --> crates/oxjsonld-nodb/src/to_rdf.rs:19:7
+   |
+19 | #[cfg(feature = "async-tokio")]
+   |       ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: expected values for `feature` are: `rdf-12`
+   = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+   --> crates/oxjsonld-nodb/src/to_rdf.rs:579:7
+    |
+579 | #[cfg(feature = "async-tokio")]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `rdf-12`
+    = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+   --> crates/oxjsonld-nodb/src/to_rdf.rs:588:7
+    |
+588 | #[cfg(feature = "async-tokio")]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `rdf-12`
+    = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: unexpected `cfg` condition value: `async-tokio`
+   --> crates/oxjsonld-nodb/src/to_rdf.rs:274:11
+    |
+274 |     #[cfg(feature = "async-tokio")]
+    |           ^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `rdf-12`
+    = help: consider adding `async-tokio` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+warning: `oxjsonld-nodb` (lib) generated 12 warnings
+   Compiling bench v0.1.0 (/home/rtommasini/qruster-vm/crates/bench)
+warning: use of deprecated associated function `spargebra::Query::parse`: Use `SparqlParser::new().parse_query` instead
+  --> crates/bench/src/pushdown.rs:45:24
+   |
+45 |         let q = Query::parse(text, None).map_err(|e| e.to_string())?;
+   |                        ^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `bench` (bin "bench") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 52.32s
